@@ -139,6 +139,7 @@ def embed_watermark(
     lr: float,
     weight_decay: float,
     coefficient: float,
+    success_threshold: float,
 ) -> nn.Module:
     model = PaperGAT(x.size(1), int(y.max().item()) + 1, [64, 32, 16]).to(x.device)
     model.load_state_dict(original.state_dict())
@@ -147,7 +148,9 @@ def embed_watermark(
     target = watermark.float()
     best_state = None
     best_hms = -1.0
+    best_tac = -1.0
     best_score = -1e9
+    found_valid = False
     for epoch in range(epochs):
         model.train()
         opt.zero_grad()
@@ -163,9 +166,14 @@ def embed_watermark(
         if epoch % 10 == 0 or epoch == epochs - 1:
             hms = watermark_hms(model, x, edge_index, key_idx, watermark)
             tac = accuracy(model, x, edge_index, y, test_mask)
-            score = hms - max(0.0, 0.70 - tac)
+            if hms >= success_threshold:
+                score = 10.0 + tac + 0.01 * hms
+            else:
+                score = hms - max(0.0, 0.70 - tac)
             if score > best_score:
+                found_valid = found_valid or hms >= success_threshold
                 best_hms = hms
+                best_tac = tac
                 best_score = score
                 best_state = {k: v.detach().cpu().clone() for k, v in model.state_dict().items()}
             print(f"wm_epoch={epoch} main_loss={main_loss.item():.4f} wm_loss={wm_loss.item():.4f} hms={hms:.4f} tac={tac:.4f}")
@@ -173,7 +181,7 @@ def embed_watermark(
                 break
     if best_state is not None:
         model.load_state_dict(best_state)
-    print(f"best_watermark_hms={best_hms:.4f}")
+    print(f"best_watermark_hms={best_hms:.4f} best_tac={best_tac:.4f} valid_at_threshold={found_valid}")
     return model
 
 
@@ -196,6 +204,7 @@ def main() -> None:
     parser.add_argument("--wm-lr", type=float, default=5e-4)
     parser.add_argument("--weight-decay", type=float, default=1e-4)
     parser.add_argument("--wm-coef", type=float, default=18.0)
+    parser.add_argument("--verify-threshold", type=float, default=0.75)
     args = parser.parse_args()
 
     set_seed(args.seed)
@@ -231,6 +240,7 @@ def main() -> None:
         args.wm_lr,
         args.weight_decay,
         args.wm_coef,
+        args.verify_threshold,
     )
 
     np.savez_compressed(

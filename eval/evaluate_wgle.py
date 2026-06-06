@@ -53,6 +53,7 @@ def main() -> None:
     original_acc = accuracy(original_prob, y, test_mask) * 100.0
     watermarked_acc = accuracy(watermarked_prob, y, test_mask) * 100.0
     independent_acc = accuracy(independent_prob, y, test_mask) * 100.0
+    original_hms = hms(original_prob, x, key_edges, watermark)
     watermarked_hms = hms(watermarked_prob, x, key_edges, watermark)
     independent_hms = hms(independent_prob, x, key_edges, watermark)
     ova = 100.0 if watermarked_hms >= args.threshold else 0.0
@@ -64,7 +65,7 @@ def main() -> None:
                 "results": {
                     "original_gat": {
                         "test_accuracy": original_acc,
-                        "hamming_similarity": independent_hms,
+                        "hamming_similarity": original_hms,
                         "ownership_verification_accuracy": 0.0,
                         "false_positive_rate": 0.0,
                     },

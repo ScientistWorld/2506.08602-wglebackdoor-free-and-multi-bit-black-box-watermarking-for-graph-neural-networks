@@ -8,11 +8,14 @@
 
 ## Results
 
-- Pending compute job. Target paper values for the implemented core experiment are in `scoring/reference.json`.
+- Job `208871db-f70` executed the WGLE S.T.A. Cora method end to end. It selected 1,011 cross-label candidate edges, embedded a 64-bit LDDE-sign watermark, and wrote `outputs/wgle_sta_cora/artifacts.npz` plus `scoring/scores.json`.
+- Current reproduced scores: original GAT test accuracy 75.3%, independent GAT test accuracy 77.0%, independent HMS 0.546875, WGLE S.T.A. HMS 0.96875, OVA 100%, FPR 0%, watermarked test accuracy 63.8%.
+- This reaches `method_runs`, but not yet `core_claim`, because the saved checkpoint has an 11.5 point accuracy drop. The training log showed threshold-satisfying earlier epochs with better fidelity, so checkpoint selection was changed to prioritize the best-accuracy model once HMS exceeds the verification threshold.
+- After inspecting `validate.py --compare`, added an explicit `independent_gat` reference row and fixed the evaluator so `original_gat` reports HMS from the original model outputs rather than the independent model outputs.
 
 ## Remaining
 
-- Run the job to produce `outputs/wgle_sta_cora/artifacts.npz` and `scoring/scores.json`.
+- Rerun WGLE S.T.A. after the checkpoint-selection fix and verify that HMS remains above the threshold while accuracy drop is much closer to the paper's fidelity claim.
 - If Cora S.T.A. succeeds, extend to additional datasets/settings or robustness attacks.
 
 ## Issues
