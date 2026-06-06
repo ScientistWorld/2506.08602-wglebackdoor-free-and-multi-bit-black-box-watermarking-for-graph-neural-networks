@@ -18,8 +18,8 @@ The paper addresses ownership verification for node-level GNNs under black-box a
 ## Reproduction Status
 
 - Reproduced the Cora/GAT S.T.A. core claim at reduced training scale.
-- Final reproduced WGLE result: OVA 100%, FPR 0%, HMS 0.828125, TAC 71.3%.
-- Final reproduced original GAT TAC: 75.3%, so the WGLE accuracy drop is 4.0 points.
+- Final reproduced WGLE result: OVA 100%, FPR 0%, HMS 0.828125, TAC 81.06%.
+- Final reproduced original GAT TAC: 82.41%, so the WGLE accuracy drop is 1.35 points.
 
 ---
 
@@ -71,7 +71,7 @@ For the core Cora transductive setting, the paper reports 82.14% original GAT te
 
 ## Evaluation Protocol
 
-Use the public Planetoid Cora graph for transductive node classification. Train and test on the fixed Planetoid split used by the local loader. Evaluation reads saved predictions and verification artifacts, computes the metrics above, and writes `scoring/scores.json`. The evaluator must not import the submitted method implementation.
+Use the public Planetoid Cora graph for transductive node classification. Train and test on the deterministic 40%/30%/30% train/adversary/test split produced by the local loader. Evaluation reads saved predictions and verification artifacts, computes the metrics above, and writes `scoring/scores.json`. The evaluator must not import the submitted method implementation.
 
 ---
 
@@ -141,12 +141,37 @@ Use the public Planetoid Cora graph for transductive node classification. Train 
 
 </details>
 
+### Iteration 3: gpt-5.5
+- **Milestone**: `core_claim` | **Status**: done
+- **Working time**: 6m | **GPU**: 0.0h
+- **Jobs**: 6 total (4 completed, 2 failed)
+
+<details>
+<summary>Progress Log</summary>
+
+### [2026-06-06 12:20] - core_claim
+- Managed job `6bfb1daa-b61` validated the patched Cora S.T.A. run with the paper-style 40/30/30 split and train-graph carrier-edge selection.
+- Reproduced the core claim: WGLE S.T.A. reached 100% OVA, 0% FPR, HMS 0.828125, and 81.06% test accuracy versus 82.41% for the original model.
+- The independent model stayed below the verification threshold with HMS 0.578125, so the result includes both the benefit metric and the false-positive constraint.
+
+### [2026-06-06 12:10] - method_runs
+- Continuation audit confirmed the implementation is the actual WGLE S.T.A. computation, not a surrogate, and the evaluator is independent from `method/`.
+- Previous saved scores supported the core claim under the earlier all-cross-label carrier selection, but the current workspace has a more faithful 40/30/30 split and train-graph carrier selection patch that has not yet been validated by a managed run.
+- Submitting a GPU test job to validate the patched protocol before restoring `core_claim`.
+
+### [2026-06-06 12:07] - core_claim
+- Reproduced the Cora transductive S.T.A. core claim with the actual WGLE LDDE-sign watermarking algorithm: watermarked model accepted at HMS 0.828125 with 100% OVA, independent model rejected at HMS 0.546875 with 0% FPR.
+- Packaged method/evaluation separation and validated `scoring/scores.json` against `scoring/reference.json`.
+- Patched the next submitted run to use a paper-style 40/30/30 node split and restrict S.T.A. carrier edges to the training graph, matching the upstream WGLE transductive key-selection rule more closely.
+
+</details>
+
 
 ---
 
 # Reproduction Milestones
 
-**Current: method_runs**
+**Current: core_claim**
 
 ## Stop Justification
-- Completed at milestone `method_runs`.
+- Completed at milestone `core_claim`.

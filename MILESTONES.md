@@ -20,4 +20,4 @@
 - Patched the next submitted run to use a paper-style 40/30/30 node split and restrict S.T.A. carrier edges to the training graph, matching the upstream WGLE transductive key-selection rule more closely.
 
 ## Stop Justification
-- Stopping at `core_claim`: the scoped Cora/GAT transductive S.T.A. experiment now supports the paper's central claim with the actual WGLE algorithm. Higher milestones would require implementing additional datasets, S.T.M., or robustness attack pipelines beyond the packaged core gym.
+- Completed at milestone `core_claim`.
