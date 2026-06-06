@@ -19,6 +19,7 @@
 
 - The previous workspace did not contain a real implementation; all core scripts were templates.
 - First compute attempt (`ba855242-68f`) failed before training because `python method/wgle_sta_cora.py` did not put the workspace root on `sys.path`, so `data.planetoid` was not importable. Fixed the method entry point to add the workspace root before importing tracked data code.
+- Second compute attempt (`758db85d-3de`) trained far enough to reach S.T.A. edge selection, then failed because the implementation incorrectly required both edge endpoints to be in Cora's tiny supervised training mask. The paper selects cross-label edges in the available trigger/training graph and ranks them by near-zero LDDE, so the mask restriction was removed.
 
 ## Deviations from Paper
 

@@ -103,16 +103,15 @@ def select_watermark_edges(
     x: torch.Tensor,
     edge_index: torch.Tensor,
     y: torch.Tensor,
-    train_mask: torch.Tensor,
     n_bits: int,
 ) -> torch.Tensor:
     model.eval()
     prob = model(x, edge_index).softmax(dim=1)
     unique_undirected = edge_index[0] < edge_index[1]
     cross_label = y[edge_index[0]] != y[edge_index[1]]
-    train_edge = train_mask[edge_index[0]] & train_mask[edge_index[1]]
-    candidate_mask = unique_undirected & cross_label & train_edge
+    candidate_mask = unique_undirected & cross_label
     candidate_idx = candidate_mask.nonzero(as_tuple=True)[0]
+    print(f"sta_candidate_edges={candidate_idx.numel()} requested_bits={n_bits}", flush=True)
     if candidate_idx.numel() < n_bits:
         raise RuntimeError(f"Only {candidate_idx.numel()} candidate watermark edges for {n_bits} bits")
     values = ldde(prob, x, edge_index[:, candidate_idx])
@@ -217,7 +216,7 @@ def main() -> None:
     independent = train_classifier(
         args.independent_seed, x, edge_index, y, train_mask, val_mask, hidden, args.classifier_epochs, args.lr, args.weight_decay
     )
-    key_idx = select_watermark_edges(original, x, edge_index, y, train_mask, args.n_bits)
+    key_idx = select_watermark_edges(original, x, edge_index, y, args.n_bits)
     watermark = torch.randint(0, 2, (args.n_bits,), dtype=torch.uint8, device=device)
     watermarked = embed_watermark(
         original,
