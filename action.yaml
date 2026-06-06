@@ -1,5 +1,5 @@
-action: done
-gpus: 0
-test: false
+action: submit
+gpus: 1
+test: true
 milestone: core_claim
-notes: "Final verification passed for the core Cora ownership-verification gym; method-agnostic docs and scoring targets were tightened."
+notes: "Rerun WGLE S.T.A. on Cora with 70% pruning and 200-epoch fine-tuning attack artifacts, then evaluate core plus robustness scores."

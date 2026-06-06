@@ -23,8 +23,8 @@
 ## Remaining
 
 - Higher milestones would require reproducing more of the paper's matrix: additional datasets, GNN architectures, S.T.M., or robustness attacks.
-- The current environment is scoped to the Cora/GAT S.T.A. core claim.
-- Robustness tables in the paper have explicit reference numbers, but they are not included in current `scores.json`; reproducing them would require running the optional attack artifact paths and validating those results in a managed job.
+- The current environment is scoped to the Cora/GAT S.T.A. setting.
+- The next submitted job reruns the Cora/GAT S.T.A. reproduction with 70% pruning and 200-epoch adversary fine-tuning enabled. If the robustness metrics remain above threshold with zero FPR, this can support `core_claim_plus`.
 
 ## Issues
 

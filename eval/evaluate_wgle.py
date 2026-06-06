@@ -36,6 +36,16 @@ def accuracy(prob: np.ndarray, labels: np.ndarray, mask: np.ndarray) -> float:
     return float((prob.argmax(axis=1)[mask] == labels[mask]).mean())
 
 
+def balanced_accuracy(prob: np.ndarray, labels: np.ndarray, mask: np.ndarray) -> float:
+    pred = prob.argmax(axis=1)
+    recalls = []
+    for cls in np.unique(labels[mask]):
+        cls_mask = mask & (labels == cls)
+        if cls_mask.any():
+            recalls.append(float((pred[cls_mask] == labels[cls_mask]).mean()))
+    return float(np.mean(recalls)) if recalls else 0.0
+
+
 def score_pair(
     owner_name: str,
     owner_prob: np.ndarray,
@@ -50,21 +60,28 @@ def score_pair(
     threshold: float,
 ) -> dict[str, dict[str, float]]:
     original_acc = accuracy(original_prob, y, test_mask) * 100.0
+    original_bal_acc = balanced_accuracy(original_prob, y, test_mask) * 100.0
     owner_acc = accuracy(owner_prob, y, test_mask) * 100.0
+    owner_bal_acc = balanced_accuracy(owner_prob, y, test_mask) * 100.0
     non_owner_acc = accuracy(non_owner_prob, y, test_mask) * 100.0
+    non_owner_bal_acc = balanced_accuracy(non_owner_prob, y, test_mask) * 100.0
     owner_hms = hms(owner_prob, x, key_edges, watermark)
     non_owner_hms = hms(non_owner_prob, x, key_edges, watermark)
     return {
         non_owner_name: {
             "test_accuracy": non_owner_acc,
+            "balanced_test_accuracy": non_owner_bal_acc,
             "hamming_similarity": non_owner_hms,
             "ownership_verification_accuracy": 0.0,
             "false_positive_rate": 100.0 if non_owner_hms >= threshold else 0.0,
         },
         owner_name: {
             "test_accuracy": owner_acc,
+            "balanced_test_accuracy": owner_bal_acc,
             "accuracy_drop": original_acc - owner_acc,
+            "balanced_accuracy_drop": original_bal_acc - owner_bal_acc,
             "hamming_similarity": owner_hms,
+            "ownership_hamming_gap": owner_hms - non_owner_hms,
             "ownership_verification_accuracy": 100.0 if owner_hms >= threshold else 0.0,
             "false_positive_rate": 100.0 if non_owner_hms >= threshold else 0.0,
         },
@@ -89,6 +106,7 @@ def main() -> None:
     independent_prob = artifact["independent_prob"]
 
     original_acc = accuracy(original_prob, y, test_mask) * 100.0
+    original_bal_acc = balanced_accuracy(original_prob, y, test_mask) * 100.0
     original_hms = hms(original_prob, x, key_edges, watermark)
     core_results = score_pair(
         "wgle_sta",
@@ -105,6 +123,7 @@ def main() -> None:
     )
     core_results["original_gat"] = {
         "test_accuracy": original_acc,
+        "balanced_test_accuracy": original_bal_acc,
         "hamming_similarity": original_hms,
         "ownership_verification_accuracy": 0.0,
         "false_positive_rate": 100.0 if original_hms >= args.threshold else 0.0,
