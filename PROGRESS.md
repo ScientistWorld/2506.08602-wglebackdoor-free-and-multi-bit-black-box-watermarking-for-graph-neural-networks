@@ -2,6 +2,8 @@
 
 ## What Works
 
+- Continuation audit confirmed the method implementation is an actual WGLE S.T.A. reproduction rather than a surrogate: it computes LDDE, selects cross-label near-zero LDDE carrier edges, embeds a random multi-bit sign string through task-plus-watermark fine-tuning, and extracts the watermark from black-box posterior outputs.
+- Continuation audit confirmed `eval/` reads saved artifacts and recomputes metrics independently from `method/`.
 - Audited the inherited workspace and found only scaffolding/templates, with no runnable method or evaluator.
 - Added a scoped WGLE S.T.A. reproduction for Cora transductive node classification.
 - Added an independent evaluator that reads saved artifacts and recomputes accuracy, LDDE-sign Hamming similarity, OVA, and FPR without importing from `method/`.
@@ -21,6 +23,7 @@
 
 ## Issues
 
+- During continuation audit, `scripts/evaluate.sh` could not run in the bare login-node Python because `numpy` is not installed there. This is expected outside the managed container because `environment/setup.sh` installs the required packages into the container overlay, but a CPU test job was submitted to verify the standalone evaluator in the actual packaged runtime.
 - The previous workspace did not contain a real implementation; all core scripts were templates.
 - First compute attempt (`ba855242-68f`) failed before training because `python method/wgle_sta_cora.py` did not put the workspace root on `sys.path`, so `data.planetoid` was not importable. Fixed the method entry point to add the workspace root before importing tracked data code.
 - Second compute attempt (`758db85d-3de`) trained far enough to reach S.T.A. edge selection, then failed because the implementation incorrectly required both edge endpoints to be in Cora's tiny supervised training mask. The paper selects cross-label edges in the available trigger/training graph and ranks them by near-zero LDDE, so the mask restriction was removed.

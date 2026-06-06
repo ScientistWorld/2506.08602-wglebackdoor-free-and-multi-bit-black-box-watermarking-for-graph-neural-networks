@@ -1,8 +1,8 @@
 # IMPORTANT: Once you set action to 'submit' or 'done', STOP immediately.
 # Do NOT sleep, poll, or wait for jobs. The system reads this file
 # only after your turn ends. Sleeping blocks the entire pipeline.
-action: done
-gpus: 1
-test: false
-milestone: core_claim
-notes: "Core WGLE S.T.A. Cora reproduction is packaged and validated: OVA 100%, FPR 0%, HMS 0.828125, TAC drop 4.0 points."
+action: submit
+gpus: 0
+test: true
+milestone: method_runs
+notes: "Continuation audit CPU smoke test: rerun standalone evaluator and validate.py --compare inside the managed container before restoring core_claim."

@@ -13,4 +13,5 @@ set -euo pipefail
 
 cd /home/user
 
-bash scripts/method.sh
+bash scripts/evaluate.sh outputs/wgle_sta_cora/artifacts.npz
+python validate.py --compare
