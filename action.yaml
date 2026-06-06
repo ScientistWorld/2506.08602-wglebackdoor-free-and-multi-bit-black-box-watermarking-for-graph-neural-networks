@@ -5,4 +5,4 @@ action: submit
 gpus: 1
 test: true
 milestone: none
-notes: "Retry after fixing the method import path; run WGLE S.T.A. Cora end to end and evaluate scores."
+notes: "Retry after fixing S.T.A. edge selection to rank all cross-label trigger-graph edges by LDDE; run WGLE Cora end to end and evaluate scores."

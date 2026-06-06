@@ -1,0 +1,27 @@
+{
+  "experiments": {
+    "cora_transductive_sta_effectiveness_fidelity": {
+      "results": {
+        "independent_gat": {
+          "false_positive_rate": 0.0,
+          "hamming_similarity": 0.546875,
+          "ownership_verification_accuracy": 0.0,
+          "test_accuracy": 77.0
+        },
+        "original_gat": {
+          "false_positive_rate": 0.0,
+          "hamming_similarity": 0.546875,
+          "ownership_verification_accuracy": 0.0,
+          "test_accuracy": 75.3
+        },
+        "wgle_sta": {
+          "accuracy_drop": 11.499999999999993,
+          "false_positive_rate": 0.0,
+          "hamming_similarity": 0.96875,
+          "ownership_verification_accuracy": 100.0,
+          "test_accuracy": 63.800000000000004
+        }
+      }
+    }
+  }
+}
