@@ -18,4 +18,4 @@
 - Confirmed the reproduced core scores remain WGLE OVA 100%, FPR 0%, HMS 0.828125, and watermarked TAC 71.3%.
 
 ## Stop Justification
-- Completed at milestone `core_claim`. Higher milestones would require additional datasets, GNN architectures, S.T.M., or robustness attacks beyond the scoped core reproduction.
+- Completed at milestone `core_claim`.
