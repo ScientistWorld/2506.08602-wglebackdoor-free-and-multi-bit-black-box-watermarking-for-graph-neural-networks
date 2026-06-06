@@ -13,4 +13,5 @@ set -euo pipefail
 
 cd /home/user
 
-bash scripts/reproduce.sh
+bash scripts/evaluate_train.sh outputs/wgle_sta_cora/artifacts.npz
+bash scripts/evaluate_test.sh outputs/wgle_sta_cora/artifacts.npz
