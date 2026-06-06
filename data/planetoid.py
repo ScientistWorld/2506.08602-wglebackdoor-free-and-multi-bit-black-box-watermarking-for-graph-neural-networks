@@ -7,6 +7,9 @@ import numpy as np
 import scipy.sparse as sp
 
 
+SPLIT_SEED = 42
+
+
 def _read_pickle(path: Path):
     with path.open("rb") as handle:
         return pickle.load(handle, encoding="latin1")
@@ -16,8 +19,25 @@ def _parse_index_file(path: Path) -> list[int]:
     return [int(line.strip()) for line in path.read_text().splitlines() if line.strip()]
 
 
+def _paper_masks(labels: np.ndarray) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
+    """Return the paper-style 40/30/30 node split used by WGLE."""
+    rng = np.random.default_rng(SPLIT_SEED)
+    num_nodes = labels.shape[0]
+    order = rng.permutation(num_nodes)
+    train_end = int(0.4 * num_nodes)
+    val_end = train_end + int(0.3 * num_nodes)
+
+    train_mask = np.zeros(num_nodes, dtype=bool)
+    val_mask = np.zeros(num_nodes, dtype=bool)
+    test_mask = np.zeros(num_nodes, dtype=bool)
+    train_mask[order[:train_end]] = True
+    val_mask[order[train_end:val_end]] = True
+    test_mask[order[val_end:]] = True
+    return train_mask, val_mask, test_mask
+
+
 def load_cora_planetoid(root: str | Path = "data/downloads/planetoid/cora/raw") -> dict[str, np.ndarray]:
-    """Load the public Planetoid Cora split from raw files.
+    """Load public Cora files and expose a WGLE-compatible split.
 
     This loader is intentionally independent of the method implementation so
     evaluation and future methods can reuse the same graph and split.
@@ -44,13 +64,7 @@ def load_cora_planetoid(root: str | Path = "data/downloads/planetoid/cora/raw") 
             cols.append(int(dst))
     edge_index = np.array([rows, cols], dtype=np.int64)
 
-    num_nodes = labels.shape[0]
-    train_mask = np.zeros(num_nodes, dtype=bool)
-    val_mask = np.zeros(num_nodes, dtype=bool)
-    test_mask = np.zeros(num_nodes, dtype=bool)
-    train_mask[: y.shape[0]] = True
-    val_mask[y.shape[0] : y.shape[0] + 500] = True
-    test_mask[test_idx_range] = True
+    train_mask, val_mask, test_mask = _paper_masks(labels)
 
     return {
         "x": features.toarray(),
