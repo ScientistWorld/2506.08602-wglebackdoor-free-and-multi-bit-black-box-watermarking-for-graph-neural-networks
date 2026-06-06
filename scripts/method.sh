@@ -6,9 +6,9 @@
 # Usage:
 #   bash scripts/method.sh
 
-set -e
+set -euo pipefail
 
 cd /home/user
 
-# TODO: run the paper's method
-# TODO: call scripts/evaluate.sh to score
+python method/wgle_sta_cora.py "$@"
+bash scripts/evaluate.sh outputs/wgle_sta_cora/artifacts.npz

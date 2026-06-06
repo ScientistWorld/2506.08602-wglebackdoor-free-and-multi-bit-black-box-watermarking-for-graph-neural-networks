@@ -80,6 +80,7 @@ shared/
 
 # Credentials — never commit
 .git-credentials
+.git-shims/
 .env
 .envrc
 .claude/
@@ -215,6 +216,7 @@ cmake-build-*/
 *~
 .DS_Store
 Thumbs.db
+.wget-hsts
 
 # Backup / swap
 *.bak

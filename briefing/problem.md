@@ -1,17 +1,13 @@
 # Problem Definition
 
-What problem does this paper address? Write this so that someone with no knowledge of the paper can understand what needs to be solved and how success is measured.
-
-Do NOT describe the paper's method or solution here — only the problem itself. Think about if a future scientist agent try to solve this problem from scratch without knowing what approach the paper took. If you leak the solution, you compromise the benchmark.
-
 ## Research Question
 
-<!-- What problem or challenge does this paper tackle? What gap in existing work does it address? -->
+How can ownership of a node-classification GNN be verified through black-box API access while preserving the model's normal task behavior, avoiding exploitable trigger/backdoor behavior, and allowing many distinct owner identifiers to be checked with the same public graph query?
 
 ## Why It Matters
 
-<!-- Why is this problem important? What would a good solution enable? Make it short -->
+GNNs are deployed in settings where model theft or unauthorized resale is plausible, but white-box inspection is often unavailable. A good verification benchmark should distinguish copied models from independently trained models without creating an attack surface or requiring one trigger graph per protected model.
 
 ## Success Criteria
 
-<!-- What would a successful solution look like? What properties should it have? This is about the goal, not the paper's specific approach. Make it short -->
+A successful system has high ownership verification accuracy for protected copies, zero or near-zero false positive rate for independently trained models, high normal node-classification accuracy, and support for multi-bit owner identifiers under a fixed verification graph.

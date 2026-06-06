@@ -1,0 +1,48 @@
+{
+  "experiments": {
+    "cora_transductive_sta_effectiveness_fidelity": {
+      "description": "Cora transductive node classification, training-graph-available ownership verification and fidelity (Tables III and IV).",
+      "weight": 1.0,
+      "primary_metric": "ownership_verification_accuracy",
+      "metrics": {
+        "ownership_verification_accuracy": {
+          "higher_is_better": true,
+          "coefficient": 1.0
+        },
+        "false_positive_rate": {
+          "higher_is_better": false,
+          "coefficient": -1.0
+        },
+        "hamming_similarity": {
+          "higher_is_better": true,
+          "coefficient": 0.6
+        },
+        "test_accuracy": {
+          "higher_is_better": true,
+          "coefficient": 0.5
+        },
+        "accuracy_drop": {
+          "higher_is_better": false,
+          "coefficient": -0.4
+        }
+      },
+      "results": {
+        "original_gat": {
+          "type": "baseline",
+          "test_accuracy": 82.14,
+          "hamming_similarity": 0.5,
+          "ownership_verification_accuracy": 0.0,
+          "false_positive_rate": 0.0
+        },
+        "wgle_sta": {
+          "type": "proposed",
+          "test_accuracy": 78.67,
+          "accuracy_drop": 3.47,
+          "hamming_similarity": 0.96,
+          "ownership_verification_accuracy": 100.0,
+          "false_positive_rate": 0.0
+        }
+      }
+    }
+  }
+}

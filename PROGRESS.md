@@ -2,36 +2,24 @@
 
 ## What Works
 
-<!-- What has been successfully reproduced so far. -->
+- Audited the inherited workspace and found only scaffolding/templates, with no runnable method or evaluator.
+- Added a scoped WGLE S.T.A. reproduction for Cora transductive node classification.
+- Added an independent evaluator that reads saved artifacts and recomputes accuracy, LDDE-sign Hamming similarity, OVA, and FPR without importing from `method/`.
 
 ## Results
 
-<!-- Reproduced numbers compared to the paper's reported numbers. -->
+- Pending compute job. Target paper values for the implemented core experiment are in `scoring/reference.json`.
 
 ## Remaining
 
-<!-- What still needs to be done to reach higher milestones. -->
+- Run the job to produce `outputs/wgle_sta_cora/artifacts.npz` and `scoring/scores.json`.
+- If Cora S.T.A. succeeds, extend to additional datasets/settings or robustness attacks.
 
 ## Issues
 
-<!-- Blockers, bugs, or difficulties encountered. -->
+- The previous workspace did not contain a real implementation; all core scripts were templates.
 
 ## Deviations from Paper
 
-<!-- Do not edit this section unless you deviated from the paper's original setup.
-     For each deviation, document: what the paper used, what you substituted, and why.
-
-     ACCEPTABLE deviations (data/resource/scale substitutions — milestones still valid):
-       - Replaced a proprietary dataset with a public one
-       - Used a smaller model of the same architecture
-       - Scaled down training (fewer epochs, smaller batch)
-       - Used a different library for the same algorithm
-
-     UNACCEPTABLE deviations (algorithm substitutions — milestones above 'none' are void):
-       - Replaced the paper's algorithm with a fundamentally different one
-       - Wrote a generic model trained to approximate the method's outputs
-         instead of implementing the method's computational steps
-
-     The test: could someone reading your code identify which algorithm from
-     the paper you implemented? If not, you replaced the method. -->
-
+- The paper averages over many watermarked and independent models; this scoped core reproduction starts with one watermarked model and one independently trained model to validate the central computation within a quick job.
+- The paper trains Cora GAT for 500 iterations with larger hidden channels; this reproduction uses the same GAT family and WGLE loss but reduced hidden width/epochs for a CPU test job.

@@ -13,8 +13,9 @@
 # Usage:
 #   bash scripts/baseline.sh <name>
 
-set -e
+set -euo pipefail
 
 cd /home/user
 
-# TODO: run baseline
+artifact="${1:-outputs/wgle_sta_cora/artifacts.npz}"
+bash scripts/evaluate.sh "$artifact"

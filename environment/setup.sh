@@ -14,6 +14,11 @@
 # Use: uv pip install --system <packages>
 # Do NOT create a venv (python -m venv, virtualenv, etc.).
 
-set -e
+set -euo pipefail
 
-# uv pip install --system <packages>
+uv pip install --system \
+  torch==2.5.1 \
+  torch_geometric==2.6.1 \
+  numpy==1.26.4 \
+  scipy==1.13.1 \
+  scikit-learn==1.5.2
