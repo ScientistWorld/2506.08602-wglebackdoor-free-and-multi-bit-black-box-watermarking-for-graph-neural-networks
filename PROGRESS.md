@@ -12,11 +12,12 @@
 - Current reproduced scores: original GAT test accuracy 75.3%, independent GAT test accuracy 77.0%, independent HMS 0.546875, WGLE S.T.A. HMS 0.96875, OVA 100%, FPR 0%, watermarked test accuracy 63.8%.
 - This reaches `method_runs`, but not yet `core_claim`, because the saved checkpoint has an 11.5 point accuracy drop. The training log showed threshold-satisfying earlier epochs with better fidelity, so checkpoint selection was changed to prioritize the best-accuracy model once HMS exceeds the verification threshold.
 - After inspecting `validate.py --compare`, added an explicit `independent_gat` reference row and fixed the evaluator so `original_gat` reports HMS from the original model outputs rather than the independent model outputs.
+- Job `1daa092b-36b` reran the method after that fix and reached `core_claim`: original GAT TAC 75.3%, independent GAT TAC 77.0%, original HMS 0.515625, independent HMS 0.546875, WGLE S.T.A. TAC 71.3%, WGLE HMS 0.828125, OVA 100%, FPR 0%, accuracy drop 4.0 points.
 
 ## Remaining
 
-- Rerun WGLE S.T.A. after the checkpoint-selection fix and verify that HMS remains above the threshold while accuracy drop is much closer to the paper's fidelity claim.
-- If Cora S.T.A. succeeds, extend to additional datasets/settings or robustness attacks.
+- Higher milestones would require reproducing more of the paper's matrix: additional datasets, GNN architectures, S.T.M., or robustness attacks.
+- The current environment is scoped to the Cora/GAT S.T.A. core claim.
 
 ## Issues
 
