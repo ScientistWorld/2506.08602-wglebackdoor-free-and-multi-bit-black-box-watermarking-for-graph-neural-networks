@@ -3,7 +3,7 @@
     "cora_transductive_sta_effectiveness_fidelity": {
       "description": "Cora transductive node classification, training-graph-available ownership verification and fidelity (Tables III and IV).",
       "weight": 1.0,
-      "primary_metric": "ownership_verification_accuracy",
+      "primary_metric": "hamming_similarity",
       "metrics": {
         "ownership_verification_accuracy": {
           "higher_is_better": true,
