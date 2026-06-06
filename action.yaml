@@ -2,4 +2,4 @@ action: done
 gpus: 0
 test: false
 milestone: core_claim
-notes: "Class-stratified node split plus held-out key-bit split; primary metric is continuous HMS; 24 train metric values and 24 test metric values from job 4bc8e2ae-b15; wgle_sta HMS 0.84375 train vs 0.8125 test, OVA 100/100, ownership gap 0.3125 vs 0.1875, accuracy 79.76 vs 82.38; no nulls or method-set mismatch."
+notes: "Packaging audit complete: Cora Planetoid fetches are executable, public, URL-validated, and aligned with data/downloads paths; no shared references found."
