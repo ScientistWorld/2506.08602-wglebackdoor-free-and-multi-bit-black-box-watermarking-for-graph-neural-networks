@@ -1,8 +1,13 @@
 # Reproduction Milestones
 
-**Current: method_runs**
+**Current: core_claim**
 
 ## Progress Log
+
+### [2026-06-06 12:20] - core_claim
+- Managed job `6bfb1daa-b61` validated the patched Cora S.T.A. run with the paper-style 40/30/30 split and train-graph carrier-edge selection.
+- Reproduced the core claim: WGLE S.T.A. reached 100% OVA, 0% FPR, HMS 0.828125, and 81.06% test accuracy versus 82.41% for the original model.
+- The independent model stayed below the verification threshold with HMS 0.578125, so the result includes both the benefit metric and the false-positive constraint.
 
 ### [2026-06-06 12:10] - method_runs
 - Continuation audit confirmed the implementation is the actual WGLE S.T.A. computation, not a surrogate, and the evaluator is independent from `method/`.
@@ -15,4 +20,4 @@
 - Patched the next submitted run to use a paper-style 40/30/30 node split and restrict S.T.A. carrier edges to the training graph, matching the upstream WGLE transductive key-selection rule more closely.
 
 ## Stop Justification
-- Not stopped; submitting another job to validate the more faithful split/key-selection patch.
+- Stopping at `core_claim`: the scoped Cora/GAT transductive S.T.A. experiment now supports the paper's central claim with the actual WGLE algorithm. Higher milestones would require implementing additional datasets, S.T.M., or robustness attack pipelines beyond the packaged core gym.

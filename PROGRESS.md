@@ -18,11 +18,13 @@
 - Continuation audit job `e90a8fe5-6e2` reran `scripts/evaluate.sh` and `python validate.py --compare` inside the managed container. It completed with exit code 0 and reproduced the same scores: WGLE OVA 100%, FPR 0%, HMS 0.828125, TAC 71.3%, accuracy drop 4.0 points. All structure checks passed.
 - Current turn patched a faithfulness gap before the next submission: `data/planetoid.py` now creates the paper-style 40/30/30 node split, and `method/wgle_sta_cora.py` now restricts transductive S.T.A. watermark-key candidates to cross-label edges with both endpoints in the training graph, matching the released WGLE key-selection rule. The saved scores still reflect job `1daa092b-36b` until the new job completes.
 - Continuation reset starts from `method_runs`; the next submitted job will decide whether the patched, more faithful protocol restores `core_claim`.
+- Job `6bfb1daa-b61` completed the patched run successfully. With 205 train-graph cross-label candidate edges and a 64-bit watermark, WGLE S.T.A. reached HMS 0.828125, OVA 100%, FPR 0%, and 81.06% test accuracy. The original model reached 82.41% and the independent model reached 84.38% with HMS 0.578125, below the 0.75 verification threshold. This restores `core_claim` under the faithful split/key-selection protocol.
 
 ## Remaining
 
 - Higher milestones would require reproducing more of the paper's matrix: additional datasets, GNN architectures, S.T.M., or robustness attacks.
 - The current environment is scoped to the Cora/GAT S.T.A. core claim.
+- Robustness tables in the paper have explicit reference numbers, but honestly reproducing them would require adding attack-specific checkpoint artifacts and evaluation contracts rather than reusing saved probabilities.
 
 ## Issues
 

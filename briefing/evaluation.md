@@ -14,4 +14,4 @@ For the core Cora transductive setting, the paper reports 82.14% original GAT te
 
 ## Evaluation Protocol
 
-Use the public Planetoid Cora graph for transductive node classification. Train and test on the fixed Planetoid split used by the local loader. Evaluation reads saved predictions and verification artifacts, computes the metrics above, and writes `scoring/scores.json`. The evaluator must not import the submitted method implementation.
+Use the public Planetoid Cora graph for transductive node classification. Train and test on the deterministic 40%/30%/30% train/adversary/test split produced by the local loader. Evaluation reads saved predictions and verification artifacts, computes the metrics above, and writes `scoring/scores.json`. The evaluator must not import the submitted method implementation.

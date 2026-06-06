@@ -1,8 +1,6 @@
 # IMPORTANT: Once you set action to 'submit' or 'done', STOP immediately.
 # Do NOT sleep, poll, or wait for jobs. The system reads this file
 # only after your turn ends. Sleeping blocks the entire pipeline.
-action: submit
-gpus: 1
-test: true
-milestone: method_runs
-notes: "Audit found a real WGLE implementation and independent evaluator, but the patched 40/30/30 split plus train-graph key selection has not run yet. Validate patched Cora S.T.A. reproduction."
+action: done
+milestone: core_claim
+notes: "Patched Cora/GAT WGLE S.T.A. run succeeded: OVA 100%, FPR 0%, HMS 0.828125, TAC 81.06% vs original 82.41%. Environment is packaged for the scoped core claim."

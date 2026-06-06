@@ -18,5 +18,5 @@ The paper addresses ownership verification for node-level GNNs under black-box a
 ## Reproduction Status
 
 - Reproduced the Cora/GAT S.T.A. core claim at reduced training scale.
-- Final reproduced WGLE result: OVA 100%, FPR 0%, HMS 0.828125, TAC 71.3%.
-- Final reproduced original GAT TAC: 75.3%, so the WGLE accuracy drop is 4.0 points.
+- Final reproduced WGLE result: OVA 100%, FPR 0%, HMS 0.828125, TAC 81.06%.
+- Final reproduced original GAT TAC: 82.41%, so the WGLE accuracy drop is 1.35 points.
