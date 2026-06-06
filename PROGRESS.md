@@ -17,6 +17,7 @@
 - Job `1daa092b-36b` reran the method after that fix and reached `core_claim`: original GAT TAC 75.3%, independent GAT TAC 77.0%, original HMS 0.515625, independent HMS 0.546875, WGLE S.T.A. TAC 71.3%, WGLE HMS 0.828125, OVA 100%, FPR 0%, accuracy drop 4.0 points.
 - Continuation audit job `e90a8fe5-6e2` reran `scripts/evaluate.sh` and `python validate.py --compare` inside the managed container. It completed with exit code 0 and reproduced the same scores: WGLE OVA 100%, FPR 0%, HMS 0.828125, TAC 71.3%, accuracy drop 4.0 points. All structure checks passed.
 - Current turn patched a faithfulness gap before the next submission: `data/planetoid.py` now creates the paper-style 40/30/30 node split, and `method/wgle_sta_cora.py` now restricts transductive S.T.A. watermark-key candidates to cross-label edges with both endpoints in the training graph, matching the released WGLE key-selection rule. The saved scores still reflect job `1daa092b-36b` until the new job completes.
+- Continuation reset starts from `method_runs`; the next submitted job will decide whether the patched, more faithful protocol restores `core_claim`.
 
 ## Remaining
 
