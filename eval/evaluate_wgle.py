@@ -8,6 +8,9 @@ import numpy as np
 
 
 EPS = 1e-8
+CORE_EXPERIMENT = "cora_transductive_sta_effectiveness_fidelity"
+FINETUNE_EXPERIMENT = "cora_transductive_sta_finetuning_robustness"
+PRUNING_EXPERIMENT = "cora_transductive_sta_pruning_robustness"
 
 
 def cosine(a: np.ndarray, b: np.ndarray) -> np.ndarray:
@@ -33,6 +36,41 @@ def accuracy(prob: np.ndarray, labels: np.ndarray, mask: np.ndarray) -> float:
     return float((prob.argmax(axis=1)[mask] == labels[mask]).mean())
 
 
+def score_pair(
+    owner_name: str,
+    owner_prob: np.ndarray,
+    non_owner_name: str,
+    non_owner_prob: np.ndarray,
+    original_prob: np.ndarray,
+    x: np.ndarray,
+    y: np.ndarray,
+    test_mask: np.ndarray,
+    key_edges: np.ndarray,
+    watermark: np.ndarray,
+    threshold: float,
+) -> dict[str, dict[str, float]]:
+    original_acc = accuracy(original_prob, y, test_mask) * 100.0
+    owner_acc = accuracy(owner_prob, y, test_mask) * 100.0
+    non_owner_acc = accuracy(non_owner_prob, y, test_mask) * 100.0
+    owner_hms = hms(owner_prob, x, key_edges, watermark)
+    non_owner_hms = hms(non_owner_prob, x, key_edges, watermark)
+    return {
+        non_owner_name: {
+            "test_accuracy": non_owner_acc,
+            "hamming_similarity": non_owner_hms,
+            "ownership_verification_accuracy": 0.0,
+            "false_positive_rate": 100.0 if non_owner_hms >= threshold else 0.0,
+        },
+        owner_name: {
+            "test_accuracy": owner_acc,
+            "accuracy_drop": original_acc - owner_acc,
+            "hamming_similarity": owner_hms,
+            "ownership_verification_accuracy": 100.0 if owner_hms >= threshold else 0.0,
+            "false_positive_rate": 100.0 if non_owner_hms >= threshold else 0.0,
+        },
+    }
+
+
 def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--artifact", default="outputs/wgle_sta_cora/artifacts.npz")
@@ -51,41 +89,64 @@ def main() -> None:
     independent_prob = artifact["independent_prob"]
 
     original_acc = accuracy(original_prob, y, test_mask) * 100.0
-    watermarked_acc = accuracy(watermarked_prob, y, test_mask) * 100.0
-    independent_acc = accuracy(independent_prob, y, test_mask) * 100.0
     original_hms = hms(original_prob, x, key_edges, watermark)
-    watermarked_hms = hms(watermarked_prob, x, key_edges, watermark)
-    independent_hms = hms(independent_prob, x, key_edges, watermark)
-    ova = 100.0 if watermarked_hms >= args.threshold else 0.0
-    fpr = 100.0 if independent_hms >= args.threshold else 0.0
+    core_results = score_pair(
+        "wgle_sta",
+        watermarked_prob,
+        "independent_gat",
+        independent_prob,
+        original_prob,
+        x,
+        y,
+        test_mask,
+        key_edges,
+        watermark,
+        args.threshold,
+    )
+    core_results["original_gat"] = {
+        "test_accuracy": original_acc,
+        "hamming_similarity": original_hms,
+        "ownership_verification_accuracy": 0.0,
+        "false_positive_rate": 100.0 if original_hms >= args.threshold else 0.0,
+    }
 
     scores = {
         "experiments": {
-            "cora_transductive_sta_effectiveness_fidelity": {
-                "results": {
-                    "original_gat": {
-                        "test_accuracy": original_acc,
-                        "hamming_similarity": original_hms,
-                        "ownership_verification_accuracy": 0.0,
-                        "false_positive_rate": 0.0,
-                    },
-                    "independent_gat": {
-                        "test_accuracy": independent_acc,
-                        "hamming_similarity": independent_hms,
-                        "ownership_verification_accuracy": 0.0,
-                        "false_positive_rate": fpr,
-                    },
-                    "wgle_sta": {
-                        "test_accuracy": watermarked_acc,
-                        "accuracy_drop": original_acc - watermarked_acc,
-                        "hamming_similarity": watermarked_hms,
-                        "ownership_verification_accuracy": ova,
-                        "false_positive_rate": fpr,
-                    },
-                }
-            }
+            CORE_EXPERIMENT: {"results": core_results}
         }
     }
+    if "wgle_sta_finetuned_prob" in artifact and "independent_gat_finetuned_prob" in artifact:
+        scores["experiments"][FINETUNE_EXPERIMENT] = {
+            "results": score_pair(
+                "wgle_sta_finetuned",
+                artifact["wgle_sta_finetuned_prob"],
+                "independent_gat_finetuned",
+                artifact["independent_gat_finetuned_prob"],
+                original_prob,
+                x,
+                y,
+                test_mask,
+                key_edges,
+                watermark,
+                args.threshold,
+            )
+        }
+    if "wgle_sta_pruned_prob" in artifact and "independent_gat_pruned_prob" in artifact:
+        scores["experiments"][PRUNING_EXPERIMENT] = {
+            "results": score_pair(
+                "wgle_sta_pruned",
+                artifact["wgle_sta_pruned_prob"],
+                "independent_gat_pruned",
+                artifact["independent_gat_pruned_prob"],
+                original_prob,
+                x,
+                y,
+                test_mask,
+                key_edges,
+                watermark,
+                args.threshold,
+            )
+        }
     output = Path(args.output)
     output.parent.mkdir(parents=True, exist_ok=True)
     output.write_text(json.dumps(scores, indent=2, sort_keys=True))

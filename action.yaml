@@ -1,5 +1,5 @@
-action: done
-gpus: 0
+action: submit
+gpus: 1
 test: false
 milestone: core_claim
-notes: "Packaging audit complete: Cora Planetoid fetches are executable, public, URL-validated, and aligned with data/downloads paths; no shared references found."
+notes: "Run WGLE S.T.A. Cora with added 200-epoch adversary fine-tuning and 70% L1-pruning robustness artifacts; validate scores afterward. Current highest validated milestone remains core_claim."

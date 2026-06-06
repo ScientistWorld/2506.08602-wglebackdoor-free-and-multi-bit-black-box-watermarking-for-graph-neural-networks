@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import argparse
+import copy
 import json
 import random
 import sys
@@ -9,6 +10,7 @@ from pathlib import Path
 import numpy as np
 import torch
 import torch.nn.functional as F
+import torch.nn.utils.prune as prune
 from torch import nn
 from torch_geometric.nn import GATConv
 
@@ -187,6 +189,50 @@ def embed_watermark(
     return model
 
 
+def fine_tune_attack(
+    model: nn.Module,
+    x: torch.Tensor,
+    edge_index: torch.Tensor,
+    y: torch.Tensor,
+    val_mask: torch.Tensor,
+    test_mask: torch.Tensor,
+    key_idx: torch.Tensor,
+    watermark: torch.Tensor,
+    epochs: int,
+    lr: float,
+) -> nn.Module:
+    """Paper RQ2 fine-tuning attack on the adversary graph."""
+    attacked = copy.deepcopy(model)
+    opt = torch.optim.Adam(attacked.parameters(), lr=lr)
+    sched = torch.optim.lr_scheduler.CosineAnnealingLR(opt, T_max=128, eta_min=1e-5)
+    for epoch in range(epochs):
+        attacked.train()
+        opt.zero_grad()
+        logits = attacked(x, edge_index)
+        loss = F.cross_entropy(logits[val_mask], y[val_mask])
+        loss.backward()
+        opt.step()
+        sched.step()
+        if epoch % 50 == 0 or epoch == epochs - 1:
+            hms = watermark_hms(attacked, x, edge_index, key_idx, watermark)
+            tac = accuracy(attacked, x, edge_index, y, test_mask)
+            print(f"attack=fine_tune epoch={epoch} loss={loss.item():.4f} hms={hms:.4f} tac={tac:.4f}")
+    return attacked
+
+
+def l1_prune_attack(model: nn.Module, ratio: float) -> nn.Module:
+    """L1 unstructured pruning attack matching the paper's ownership-collision setup."""
+    attacked = copy.deepcopy(model)
+    for module in attacked.modules():
+        if hasattr(module, "weight") and isinstance(module.weight, torch.Tensor) and module.weight.ndim >= 2:
+            prune.l1_unstructured(module, "weight", amount=ratio)
+            prune.remove(module, "weight")
+        if hasattr(module, "bias") and isinstance(module.bias, torch.Tensor) and module.bias is not None:
+            prune.l1_unstructured(module, "bias", amount=ratio)
+            prune.remove(module, "bias")
+    return attacked
+
+
 @torch.no_grad()
 def model_prob(model: nn.Module, x: torch.Tensor, edge_index: torch.Tensor) -> np.ndarray:
     model.eval()
@@ -207,6 +253,9 @@ def main() -> None:
     parser.add_argument("--weight-decay", type=float, default=1e-4)
     parser.add_argument("--wm-coef", type=float, default=18.0)
     parser.add_argument("--verify-threshold", type=float, default=0.75)
+    parser.add_argument("--attack-finetune-epochs", type=int, default=200)
+    parser.add_argument("--attack-finetune-lr", type=float, default=5e-5)
+    parser.add_argument("--attack-prune-ratio", type=float, default=0.70)
     args = parser.parse_args()
 
     set_seed(args.seed)
@@ -244,6 +293,32 @@ def main() -> None:
         args.wm_coef,
         args.verify_threshold,
     )
+    watermarked_finetuned = fine_tune_attack(
+        watermarked,
+        x,
+        edge_index,
+        y,
+        val_mask,
+        test_mask,
+        key_idx,
+        watermark,
+        args.attack_finetune_epochs,
+        args.attack_finetune_lr,
+    )
+    independent_finetuned = fine_tune_attack(
+        independent,
+        x,
+        edge_index,
+        y,
+        val_mask,
+        test_mask,
+        key_idx,
+        watermark,
+        args.attack_finetune_epochs,
+        args.attack_finetune_lr,
+    )
+    watermarked_pruned = l1_prune_attack(watermarked, args.attack_prune_ratio)
+    independent_pruned = l1_prune_attack(independent, args.attack_prune_ratio)
 
     np.savez_compressed(
         out_dir / "artifacts.npz",
@@ -258,6 +333,10 @@ def main() -> None:
         original_prob=model_prob(original, x, edge_index),
         watermarked_prob=model_prob(watermarked, x, edge_index),
         independent_prob=model_prob(independent, x, edge_index),
+        wgle_sta_finetuned_prob=model_prob(watermarked_finetuned, x, edge_index),
+        independent_gat_finetuned_prob=model_prob(independent_finetuned, x, edge_index),
+        wgle_sta_pruned_prob=model_prob(watermarked_pruned, x, edge_index),
+        independent_gat_pruned_prob=model_prob(independent_pruned, x, edge_index),
     )
     metrics = {
         "original_test_accuracy": accuracy(original, x, edge_index, y, test_mask),
@@ -265,6 +344,12 @@ def main() -> None:
         "independent_test_accuracy": accuracy(independent, x, edge_index, y, test_mask),
         "watermarked_hms": watermark_hms(watermarked, x, edge_index, key_idx, watermark),
         "independent_hms": watermark_hms(independent, x, edge_index, key_idx, watermark),
+        "watermarked_finetuned_test_accuracy": accuracy(watermarked_finetuned, x, edge_index, y, test_mask),
+        "watermarked_finetuned_hms": watermark_hms(watermarked_finetuned, x, edge_index, key_idx, watermark),
+        "independent_finetuned_hms": watermark_hms(independent_finetuned, x, edge_index, key_idx, watermark),
+        "watermarked_pruned_test_accuracy": accuracy(watermarked_pruned, x, edge_index, y, test_mask),
+        "watermarked_pruned_hms": watermark_hms(watermarked_pruned, x, edge_index, key_idx, watermark),
+        "independent_pruned_hms": watermark_hms(independent_pruned, x, edge_index, key_idx, watermark),
         "n_bits": args.n_bits,
     }
     (out_dir / "method_metrics.json").write_text(json.dumps(metrics, indent=2, sort_keys=True))

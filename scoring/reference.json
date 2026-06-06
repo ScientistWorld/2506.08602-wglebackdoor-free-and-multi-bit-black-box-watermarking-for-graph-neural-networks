@@ -2,7 +2,7 @@
   "experiments": {
     "cora_transductive_sta_effectiveness_fidelity": {
       "description": "Cora transductive node classification, training-graph-available ownership verification and fidelity (Tables III and IV).",
-      "weight": 1.0,
+      "weight": 0.7,
       "primary_metric": "hamming_similarity",
       "metrics": {
         "ownership_verification_accuracy": {
@@ -28,12 +28,12 @@
         "test_accuracy": {
           "higher_is_better": true,
           "coefficient": 0.45,
-          "description": "Node-classification accuracy on the evaluated Cora test-slice nodes."
+          "description": "Node-classification accuracy on the evaluated Cora test nodes."
         },
         "balanced_test_accuracy": {
           "higher_is_better": true,
           "coefficient": 0.35,
-          "description": "Mean per-class node-classification recall on the evaluated Cora test-slice nodes."
+          "description": "Mean per-class node-classification recall on the evaluated Cora test nodes."
         },
         "accuracy_drop": {
           "higher_is_better": false,
@@ -67,6 +67,98 @@
           "accuracy_drop": 3.47,
           "hamming_similarity": 0.96,
           "ownership_verification_accuracy": 100.0,
+          "false_positive_rate": 0.0
+        }
+      }
+    },
+    "cora_transductive_sta_finetuning_robustness": {
+      "description": "Cora transductive S.T.A. ownership verification after 200 fine-tuning epochs on the adversary graph (Table VI).",
+      "weight": 0.2,
+      "primary_metric": "ownership_verification_accuracy",
+      "metrics": {
+        "ownership_verification_accuracy": {
+          "higher_is_better": true,
+          "coefficient": 1.0,
+          "description": "Protected-model ownership acceptance after fine-tuning."
+        },
+        "false_positive_rate": {
+          "higher_is_better": false,
+          "coefficient": -1.0,
+          "description": "Non-owner acceptance rate after the same fine-tuning attack."
+        },
+        "hamming_similarity": {
+          "higher_is_better": true,
+          "coefficient": 0.5,
+          "description": "Similarity of the extracted watermark after fine-tuning."
+        },
+        "test_accuracy": {
+          "higher_is_better": true,
+          "coefficient": 0.2,
+          "description": "Post-attack node-classification accuracy."
+        },
+        "accuracy_drop": {
+          "higher_is_better": false,
+          "coefficient": -0.2,
+          "description": "Post-attack accuracy loss relative to the unwatermarked original GAT artifact."
+        }
+      },
+      "results": {
+        "independent_gat_finetuned": {
+          "type": "baseline",
+          "hamming_similarity": 0.495,
+          "ownership_verification_accuracy": 0.0,
+          "false_positive_rate": 0.0
+        },
+        "wgle_sta_finetuned": {
+          "type": "proposed",
+          "hamming_similarity": 0.74,
+          "ownership_verification_accuracy": 81.6,
+          "false_positive_rate": 0.0
+        }
+      }
+    },
+    "cora_transductive_sta_pruning_robustness": {
+      "description": "Cora transductive S.T.A. ownership verification after 70% L1 pruning (Table V).",
+      "weight": 0.1,
+      "primary_metric": "ownership_verification_accuracy",
+      "metrics": {
+        "ownership_verification_accuracy": {
+          "higher_is_better": true,
+          "coefficient": 1.0,
+          "description": "Protected-model ownership acceptance after 70% L1 pruning."
+        },
+        "false_positive_rate": {
+          "higher_is_better": false,
+          "coefficient": -1.0,
+          "description": "Non-owner acceptance rate after the same pruning attack."
+        },
+        "hamming_similarity": {
+          "higher_is_better": true,
+          "coefficient": 0.5,
+          "description": "Similarity of the extracted watermark after pruning."
+        },
+        "test_accuracy": {
+          "higher_is_better": true,
+          "coefficient": 0.2,
+          "description": "Post-attack node-classification accuracy."
+        },
+        "accuracy_drop": {
+          "higher_is_better": false,
+          "coefficient": -0.2,
+          "description": "Post-attack accuracy loss relative to the unwatermarked original GAT artifact."
+        }
+      },
+      "results": {
+        "independent_gat_pruned": {
+          "type": "baseline",
+          "hamming_similarity": 0.51,
+          "ownership_verification_accuracy": 0.0,
+          "false_positive_rate": 0.0
+        },
+        "wgle_sta_pruned": {
+          "type": "proposed",
+          "hamming_similarity": 0.645,
+          "ownership_verification_accuracy": 50.0,
           "false_positive_rate": 0.0
         }
       }
