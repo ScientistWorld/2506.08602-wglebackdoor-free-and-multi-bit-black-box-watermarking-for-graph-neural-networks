@@ -4,22 +4,22 @@
       "results": {
         "independent_gat": {
           "false_positive_rate": 0.0,
-          "hamming_similarity": 0.546875,
+          "hamming_similarity": 0.578125,
           "ownership_verification_accuracy": 0.0,
-          "test_accuracy": 77.0
+          "test_accuracy": 84.37884378843789
         },
         "original_gat": {
           "false_positive_rate": 0.0,
-          "hamming_similarity": 0.515625,
+          "hamming_similarity": 0.484375,
           "ownership_verification_accuracy": 0.0,
-          "test_accuracy": 75.3
+          "test_accuracy": 82.41082410824109
         },
         "wgle_sta": {
-          "accuracy_drop": 4.0,
+          "accuracy_drop": 1.3530135301353,
           "false_positive_rate": 0.0,
           "hamming_similarity": 0.828125,
           "ownership_verification_accuracy": 100.0,
-          "test_accuracy": 71.3
+          "test_accuracy": 81.05781057810579
         }
       }
     }
