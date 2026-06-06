@@ -15,6 +15,7 @@
 - This reaches `method_runs`, but not yet `core_claim`, because the saved checkpoint has an 11.5 point accuracy drop. The training log showed threshold-satisfying earlier epochs with better fidelity, so checkpoint selection was changed to prioritize the best-accuracy model once HMS exceeds the verification threshold.
 - After inspecting `validate.py --compare`, added an explicit `independent_gat` reference row and fixed the evaluator so `original_gat` reports HMS from the original model outputs rather than the independent model outputs.
 - Job `1daa092b-36b` reran the method after that fix and reached `core_claim`: original GAT TAC 75.3%, independent GAT TAC 77.0%, original HMS 0.515625, independent HMS 0.546875, WGLE S.T.A. TAC 71.3%, WGLE HMS 0.828125, OVA 100%, FPR 0%, accuracy drop 4.0 points.
+- Continuation audit job `e90a8fe5-6e2` reran `scripts/evaluate.sh` and `python validate.py --compare` inside the managed container. It completed with exit code 0 and reproduced the same scores: WGLE OVA 100%, FPR 0%, HMS 0.828125, TAC 71.3%, accuracy drop 4.0 points. All structure checks passed.
 
 ## Remaining
 
@@ -23,7 +24,7 @@
 
 ## Issues
 
-- During continuation audit, `scripts/evaluate.sh` could not run in the bare login-node Python because `numpy` is not installed there. This is expected outside the managed container because `environment/setup.sh` installs the required packages into the container overlay, but a CPU test job was submitted to verify the standalone evaluator in the actual packaged runtime.
+- During continuation audit, `scripts/evaluate.sh` could not run in the bare login-node Python because `numpy` is not installed there. This is expected outside the managed container because `environment/setup.sh` installs the required packages into the container overlay. CPU audit job `e90a8fe5-6e2` verified the standalone evaluator in the packaged runtime.
 - The previous workspace did not contain a real implementation; all core scripts were templates.
 - First compute attempt (`ba855242-68f`) failed before training because `python method/wgle_sta_cora.py` did not put the workspace root on `sys.path`, so `data.planetoid` was not importable. Fixed the method entry point to add the workspace root before importing tracked data code.
 - Second compute attempt (`758db85d-3de`) trained far enough to reach S.T.A. edge selection, then failed because the implementation incorrectly required both edge endpoints to be in Cora's tiny supervised training mask. The paper selects cross-label edges in the available trigger/training graph and ranks them by near-zero LDDE, so the mask restriction was removed.
