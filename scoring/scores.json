@@ -10,16 +10,16 @@
         },
         "original_gat": {
           "false_positive_rate": 0.0,
-          "hamming_similarity": 0.546875,
+          "hamming_similarity": 0.515625,
           "ownership_verification_accuracy": 0.0,
           "test_accuracy": 75.3
         },
         "wgle_sta": {
-          "accuracy_drop": 11.499999999999993,
+          "accuracy_drop": 4.0,
           "false_positive_rate": 0.0,
-          "hamming_similarity": 0.96875,
+          "hamming_similarity": 0.828125,
           "ownership_verification_accuracy": 100.0,
-          "test_accuracy": 63.800000000000004
+          "test_accuracy": 71.3
         }
       }
     }

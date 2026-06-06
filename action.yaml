@@ -4,5 +4,5 @@
 action: submit
 gpus: 1
 test: true
-milestone: none
-notes: "Retry after fixing S.T.A. edge selection to rank all cross-label trigger-graph edges by LDDE; run WGLE Cora end to end and evaluate scores."
+milestone: method_runs
+notes: "Rerun WGLE S.T.A. Cora with threshold-aware checkpoint selection so the saved watermarked model preserves fidelity while passing ownership verification."
