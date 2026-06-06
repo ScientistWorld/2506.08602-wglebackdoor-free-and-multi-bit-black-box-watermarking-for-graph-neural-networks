@@ -1,6 +1,8 @@
 # IMPORTANT: Once you set action to 'submit' or 'done', STOP immediately.
 # Do NOT sleep, poll, or wait for jobs. The system reads this file
 # only after your turn ends. Sleeping blocks the entire pipeline.
-action: done
-milestone: core_claim
-notes: "Reproduced WGLE S.T.A. on Cora/GAT: OVA 100%, FPR 0%, HMS 0.828125, and 4.0 point accuracy drop versus the original model. Validation passes with scoring/scores.json."
+action: pending
+gpus: 1
+test: false
+milestone: method_runs
+notes: ""
