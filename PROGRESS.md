@@ -18,6 +18,7 @@
 ## Issues
 
 - The previous workspace did not contain a real implementation; all core scripts were templates.
+- First compute attempt (`ba855242-68f`) failed before training because `python method/wgle_sta_cora.py` did not put the workspace root on `sys.path`, so `data.planetoid` was not importable. Fixed the method entry point to add the workspace root before importing tracked data code.
 
 ## Deviations from Paper
 
