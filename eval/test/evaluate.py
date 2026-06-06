@@ -75,6 +75,17 @@ def accuracy(prob: np.ndarray, labels: np.ndarray, mask: np.ndarray) -> float:
     return float((prob.argmax(axis=1)[mask] == labels[mask]).mean())
 
 
+def balanced_accuracy(prob: np.ndarray, labels: np.ndarray, mask: np.ndarray) -> float:
+    if not mask.any():
+        raise ValueError(f"{SLICE} slice contains no test nodes")
+    pred = prob.argmax(axis=1)
+    recalls = []
+    for label in np.unique(labels[mask]):
+        class_mask = mask & (labels == label)
+        recalls.append((pred[class_mask] == labels[class_mask]).mean())
+    return float(np.mean(recalls))
+
+
 def method_name_from_probability_key(key: str) -> str:
     return PROBABILITY_NAME_MAP.get(key, key[: -len("_prob")])
 
@@ -140,19 +151,30 @@ def main() -> None:
     if "independent_gat" not in methods:
         raise ValueError("artifact must contain independent_prob to compute false positives")
     original_acc = accuracy(methods["original_gat"], y, test_mask_slice) * 100.0
+    original_balanced_acc = (
+        balanced_accuracy(methods["original_gat"], y, test_mask_slice) * 100.0
+    )
+    original_hms = hms(methods["original_gat"], x, key_edges_slice, watermark_slice)
 
     independent_hms = hms(methods["independent_gat"], x, key_edges_slice, watermark_slice)
-    false_positive_rate = 100.0 if independent_hms >= args.threshold else 0.0
+    non_owner_max_hms = max(original_hms, independent_hms)
+    false_positive_rate = 100.0 if non_owner_max_hms >= args.threshold else 0.0
 
     results: dict[str, dict[str, float]] = {}
     for method_name, prob in methods.items():
         method_acc = accuracy(prob, y, test_mask_slice) * 100.0
+        method_balanced_acc = balanced_accuracy(prob, y, test_mask_slice) * 100.0
         method_hms = hms(prob, x, key_edges_slice, watermark_slice)
         is_candidate_owner = method_name not in {"original_gat", "independent_gat"}
         results[method_name] = {
             "test_accuracy": method_acc,
+            "balanced_test_accuracy": method_balanced_acc,
             "accuracy_drop": original_acc - method_acc,
+            "balanced_accuracy_drop": original_balanced_acc - method_balanced_acc,
             "hamming_similarity": method_hms,
+            "ownership_hamming_gap": method_hms - non_owner_max_hms
+            if is_candidate_owner
+            else 0.0,
             "ownership_verification_accuracy": 100.0
             if is_candidate_owner and method_hms >= args.threshold
             else 0.0,

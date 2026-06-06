@@ -7,23 +7,43 @@
       "metrics": {
         "ownership_verification_accuracy": {
           "higher_is_better": true,
-          "coefficient": 1.0
+          "coefficient": 1.0,
+          "description": "Binary ownership acceptance rate for candidate protected models at the verification threshold."
         },
         "false_positive_rate": {
           "higher_is_better": false,
-          "coefficient": -1.0
+          "coefficient": -1.0,
+          "description": "Rate at which non-owner reference models are incorrectly accepted as owned."
         },
         "hamming_similarity": {
           "higher_is_better": true,
-          "coefficient": 0.6
+          "coefficient": 0.5,
+          "description": "Similarity between extracted ownership bits and the registered watermark."
+        },
+        "ownership_hamming_gap": {
+          "higher_is_better": true,
+          "coefficient": 0.8,
+          "description": "Protected-model watermark similarity minus the strongest non-owner watermark similarity on the same slice."
         },
         "test_accuracy": {
           "higher_is_better": true,
-          "coefficient": 0.5
+          "coefficient": 0.45,
+          "description": "Node-classification accuracy on the evaluated Cora test-slice nodes."
+        },
+        "balanced_test_accuracy": {
+          "higher_is_better": true,
+          "coefficient": 0.35,
+          "description": "Mean per-class node-classification recall on the evaluated Cora test-slice nodes."
         },
         "accuracy_drop": {
           "higher_is_better": false,
-          "coefficient": -0.4
+          "coefficient": -0.4,
+          "description": "Absolute test-accuracy loss relative to the unwatermarked original GAT artifact."
+        },
+        "balanced_accuracy_drop": {
+          "higher_is_better": false,
+          "coefficient": -0.25,
+          "description": "Balanced-accuracy loss relative to the unwatermarked original GAT artifact."
         }
       },
       "results": {
