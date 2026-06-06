@@ -5,4 +5,4 @@ action: submit
 gpus: 1
 test: true
 milestone: none
-notes: "Run the scoped WGLE S.T.A. Cora reproduction end to end: train original/independent GAT models, embed a 64-bit LDDE-sign watermark, and evaluate OVA/FPR/HMS/TAC."
+notes: "Retry after fixing the method import path; run WGLE S.T.A. Cora end to end and evaluate scores."
