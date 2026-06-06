@@ -17,3 +17,4 @@
 - The protected model passed ownership verification (OVA 100%, HMS 0.828125), the independent model was not falsely accepted (FPR 0%, HMS 0.546875), and the protected model retained useful task accuracy (71.3% versus 75.3% original, 4.0 point drop).
 
 ## Stop Justification
+- Completed at milestone `core_claim`.

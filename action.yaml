@@ -1,8 +1,6 @@
 # IMPORTANT: Once you set action to 'submit' or 'done', STOP immediately.
 # Do NOT sleep, poll, or wait for jobs. The system reads this file
 # only after your turn ends. Sleeping blocks the entire pipeline.
-action: submit
-gpus: 1
-test: true
-milestone: method_runs
-notes: "Rerun WGLE S.T.A. Cora with threshold-aware checkpoint selection so the saved watermarked model preserves fidelity while passing ownership verification."
+action: done
+milestone: core_claim
+notes: "Reproduced WGLE S.T.A. on Cora/GAT: OVA 100%, FPR 0%, HMS 0.828125, and 4.0 point accuracy drop versus the original model. Validation passes with scoring/scores.json."

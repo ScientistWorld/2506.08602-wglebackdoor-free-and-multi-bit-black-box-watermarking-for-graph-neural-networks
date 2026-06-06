@@ -1,26 +1,129 @@
+# Overview
+
+- **Paper ID:** 2506.08602
+- **Title:** WGLE: Backdoor-free and Multi-bit Black-box Watermarking for Graph Neural Networks
+- **Domain:** Graph Neural Networks / Model Ownership Verification
+- **TL;DR:** WGLE embeds multi-bit ownership identifiers into GNN prediction relationships on graph edges, enabling black-box verification without backdoor triggers.
+
+## Short Summary
+
+The paper addresses ownership verification for node-level GNNs under black-box access. Existing watermarking methods typically rely on backdoor behavior, while fingerprinting methods can be costly and collision-prone. WGLE uses edge-level relational leakage, measured by LDDE, as the carrier for a multi-bit watermark. The paper reports perfect ownership verification with zero false positives across its main benchmarks while keeping task accuracy close to the original model.
+
+## Key Results
+
+- Main effectiveness target: 100% OVA and 0% FPR across reported datasets/settings.
+- Core fidelity target on Cora transductive S.T.A.: protected-model TAC 78.67% versus original TAC 82.14%.
+- Multi-bit verification uses HMS threshold 0.75 for a 64-bit identifier.
+
+## Reproduction Status
+
+- Reproduced the Cora/GAT S.T.A. core claim at reduced training scale.
+- Final reproduced WGLE result: OVA 100%, FPR 0%, HMS 0.828125, TAC 71.3%.
+- Final reproduced original GAT TAC: 75.3%, so the WGLE accuracy drop is 4.0 points.
+
+---
+
 # Problem Definition
-
-What problem does this paper address? Write this so that someone with no knowledge of the paper can understand what needs to be solved and how success is measured.
-
-Do NOT describe the paper's method or solution here — only the problem itself. Think about if a future scientist agent try to solve this problem from scratch without knowing what approach the paper took. If you leak the solution, you compromise the benchmark.
 
 ## Research Question
 
-<!-- What problem or challenge does this paper tackle? What gap in existing work does it address? -->
+How can ownership of a node-classification GNN be verified through black-box API access while preserving the model's normal task behavior, avoiding exploitable trigger/backdoor behavior, and allowing many distinct owner identifiers to be checked with the same public graph query?
 
 ## Why It Matters
 
-<!-- Why is this problem important? What would a good solution enable? Make it short -->
+GNNs are deployed in settings where model theft or unauthorized resale is plausible, but white-box inspection is often unavailable. A good verification benchmark should distinguish copied models from independently trained models without creating an attack surface or requiring one trigger graph per protected model.
 
 ## Success Criteria
 
-<!-- What would a successful solution look like? What properties should it have? This is about the goal, not the paper's specific approach. Make it short -->
+A successful system has high ownership verification accuracy for protected copies, zero or near-zero false positive rate for independently trained models, high normal node-classification accuracy, and support for multi-bit owner identifiers under a fixed verification graph.
+
+---
+
+# Paper's Method
+
+## Key Contribution
+
+WGLE is a black-box GNN watermarking method that encodes a multi-bit identifier in relationships between connected node predictions rather than in a backdoor misclassification behavior.
+
+## Approach
+
+For each edge, WGLE computes Layerwise Distance Difference on an Edge (LDDE): cosine similarity between transformed posterior prediction vectors minus cosine similarity between node feature vectors. In the training-graph-available setting, it selects edges that connect nodes with different labels and whose original LDDE values are closest to zero. A random bit string is embedded by fine-tuning the original GNN with the normal cross-entropy task loss plus a binary cross-entropy loss that pushes selected LDDE signs positive for bit 1 and negative for bit 0. Verification queries the suspect model on the trigger graph, recomputes selected-edge LDDE signs, and compares the extracted bit string to registered watermarks with Hamming similarity.
+
+## Main Claims
+
+The primary claim is that WGLE verifies ownership with high OVA and zero FPR while preserving node-classification accuracy. Secondary claims are that the watermark is backdoor-free, supports multi-bit identifiers with one trigger graph, and is robust to several post-processing attacks.
+
+---
+
+# Evaluation
+
+## Metrics
+
+- **Test Accuracy (TAC)**: node-classification accuracy on the held-out test nodes. Higher is better.
+- **Hamming Similarity (HMS)**: fraction of recovered identifier bits matching the registered identifier. Higher is better for protected models; independently trained models should stay near chance.
+- **Ownership Verification Accuracy (OVA)**: percentage of protected models whose recovered identifier similarity exceeds the verification threshold. Higher is better.
+- **False Positive Rate (FPR)**: percentage of independently trained models incorrectly accepted as protected copies. Lower is better; the target is zero.
+- **Accuracy Drop**: original model test accuracy minus protected model test accuracy. Lower is better.
+
+## Baselines and Targets
+
+For the core Cora transductive setting, the paper reports 82.14% original GAT test accuracy and 78.67% protected-model test accuracy for the training-graph-available setting. It reports 100% OVA, 0% FPR, independently trained model HMS around 0.46/0.53 Q1/Q3, and protected-model HMS around 0.95/0.97 Q1/Q3 at threshold 0.75.
+
+## Evaluation Protocol
+
+Use the public Planetoid Cora graph for transductive node classification. Train and test on the fixed Planetoid split used by the local loader. Evaluation reads saved predictions and verification artifacts, computes the metrics above, and writes `scoring/scores.json`. The evaluator must not import the submitted method implementation.
+
+---
+
+# Reproduction Log
+
+### Iteration 1: gpt-5.5
+- **Milestone**: `none` | **Status**: error
+- **Working time**: 15m | **GPU**: 0.0h
+
+<details>
+<summary>Progress Log</summary>
+
+<!-- Write your progress here -->
+
+</details>
+
+### Iteration 1: gpt-5.5
+- **Milestone**: `none` | **Status**: error
+- **Working time**: 30m | **GPU**: 0.0h
+
+### Iteration 1: gpt-5.5
+- **Milestone**: `none` | **Status**: error
+- **Working time**: 30m | **GPU**: 0.0h
+
+### Iteration 1: gpt-5.5
+- **Milestone**: `core_claim` | **Status**: done
+- **Working time**: 46m | **GPU**: 0.1h
+- **Jobs**: 4 total (2 completed, 2 failed)
+
+<details>
+<summary>Progress Log</summary>
+
+### [2026-06-06 00:00] - none
+- Audited inherited workspace: method/eval/scripts/docs were templates, so no prior milestone could be restored.
+- Implemented WGLE S.T.A. Cora code, independent evaluator, data downloader, and scoring targets.
+
+### [2026-06-06 11:53] - method_runs
+- Job `208871db-f70` ran the WGLE S.T.A. Cora pipeline end to end and wrote method/evaluation artifacts.
+- The run achieved WGLE HMS 0.96875, OVA 100%, and FPR 0%, but with an 11.5 point test-accuracy drop, so it does not yet satisfy the fidelity side of the core claim.
+
+### [2026-06-06 11:57] - core_claim
+- Job `1daa092b-36b` reran WGLE S.T.A. with threshold-aware checkpoint selection and produced the final tracked `scoring/scores.json`.
+- The protected model passed ownership verification (OVA 100%, HMS 0.828125), the independent model was not falsely accepted (FPR 0%, HMS 0.546875), and the protected model retained useful task accuracy (71.3% versus 75.3% original, 4.0 point drop).
+
+</details>
+
 
 ---
 
 # Reproduction Milestones
 
-**Current: none**
+**Current: core_claim**
 
 ## Stop Justification
-- Completed at milestone `none`.
+- Completed at milestone `core_claim`.
