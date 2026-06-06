@@ -24,7 +24,7 @@
 
 - Higher milestones would require reproducing more of the paper's matrix: additional datasets, GNN architectures, S.T.M., or robustness attacks.
 - The current environment is scoped to the Cora/GAT S.T.A. setting.
-- The next submitted job reruns the Cora/GAT S.T.A. reproduction with 70% pruning and 200-epoch adversary fine-tuning enabled. If the robustness metrics remain above threshold with zero FPR, this can support `core_claim_plus`.
+- Optional robustness code paths and paper reference numbers are present, but pruning and fine-tuning attack scores are not part of the current `scores.json` and have not been used to claim a higher milestone.
 
 ## Issues
 

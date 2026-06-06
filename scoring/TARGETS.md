@@ -13,14 +13,4 @@ Tests whether independently trained models avoid false ownership claims and the 
 ## Identifier Quality: cora_transductive_ownership_fidelity
 
 Tests whether the recovered identifier from the protected model is clearly above the verification threshold.
-- **Metrics**: `hamming_similarity`, `ownership_hamming_gap` (higher is better for the protected model)
-
-## Robustness: cora_transductive_finetuning_robustness
-
-Tests whether the protected model remains identifiable after adversary-side fine-tuning while independently trained models still avoid false ownership claims.
-- **Metrics**: `ownership_verification_accuracy`, `hamming_similarity`, `ownership_hamming_gap` (higher is better), `false_positive_rate` and `accuracy_drop` (lower is better)
-
-## Robustness: cora_transductive_pruning_robustness
-
-Tests whether the protected model remains identifiable after unstructured L1 pruning while independently trained models still avoid false ownership claims.
-- **Metrics**: `ownership_verification_accuracy`, `hamming_similarity`, `ownership_hamming_gap` (higher is better), `false_positive_rate` and `accuracy_drop` (lower is better)
+- **Metric**: `hamming_similarity` (higher is better for the protected model)

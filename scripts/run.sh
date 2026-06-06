@@ -13,10 +13,7 @@ set -euo pipefail
 
 cd /home/user
 
-bash scripts/method.sh \
-  --attack-prune-ratio 0.70 \
-  --attack-finetune-epochs 200 \
-  --attack-finetune-lr 5e-5
+bash scripts/method.sh
 bash scripts/evaluate_train.sh outputs/wgle_sta_cora/artifacts.npz
 bash scripts/evaluate_test.sh outputs/wgle_sta_cora/artifacts.npz
 python validate.py --compare

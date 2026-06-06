@@ -4,6 +4,10 @@
 
 ## Progress Log
 
+### [2026-06-06 13:05] - core_claim
+- Final verification retained `core_claim`: the validator passes for the saved core Cora ownership-verification scores, and manual audit confirmed evaluator/method separation.
+- Scored-target documentation now matches the single validated `scores.json` experiment; robustness remains documented future work rather than a claimed scored result.
+
 ### [2026-06-06 12:52] - core_claim
 - Tightened scoring metadata after continuation audit: the evaluator now writes balanced accuracy and ownership HMS gap diagnostics, and robustness targets are documented consistently with `reference.json`.
 - Prepared a managed GPU test job to rerun the validated Cora S.T.A. core reproduction with pruning and fine-tuning robustness artifacts enabled. The current highest reached milestone remains `core_claim` until that job completes successfully.

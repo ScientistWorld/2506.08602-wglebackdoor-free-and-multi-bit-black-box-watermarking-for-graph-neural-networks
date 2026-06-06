@@ -10,7 +10,7 @@ Use a GNN for node classification on the provided graph. Do not replace the task
 
 ## Evaluation Interface
 
-Submit predictions and verification artifacts in the same format consumed by `eval/evaluate_wgle.py`. Do not edit the evaluator to add method-specific logic.
+Submit predictions and verification artifacts in the format consumed by `scripts/evaluate.sh`. Do not edit the evaluator to add method-specific logic.
 
 ## Compliance Checklist
 

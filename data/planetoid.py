@@ -20,7 +20,7 @@ def _parse_index_file(path: Path) -> list[int]:
 
 
 def _paper_masks(labels: np.ndarray) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
-    """Return the paper-style 40/30/30 node split used by WGLE."""
+    """Return the deterministic 40/30/30 node split used by this benchmark."""
     rng = np.random.default_rng(SPLIT_SEED)
     num_nodes = labels.shape[0]
     order = rng.permutation(num_nodes)
@@ -37,7 +37,7 @@ def _paper_masks(labels: np.ndarray) -> tuple[np.ndarray, np.ndarray, np.ndarray
 
 
 def load_cora_planetoid(root: str | Path = "data/downloads/planetoid/cora/raw") -> dict[str, np.ndarray]:
-    """Load public Cora files and expose a WGLE-compatible split.
+    """Load public Cora files and expose the benchmark split.
 
     This loader is intentionally independent of the method implementation so
     evaluation and future methods can reuse the same graph and split.
