@@ -1,6 +1,6 @@
 {
   "experiments": {
-    "cora_transductive_sta_effectiveness_fidelity": {
+    "cora_transductive_ownership_fidelity": {
       "results": {
         "independent_gat": {
           "false_positive_rate": 0.0,

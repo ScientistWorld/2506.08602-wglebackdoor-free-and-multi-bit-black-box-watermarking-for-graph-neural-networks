@@ -8,9 +8,9 @@ import numpy as np
 
 
 EPS = 1e-8
-CORE_EXPERIMENT = "cora_transductive_sta_effectiveness_fidelity"
-FINETUNE_EXPERIMENT = "cora_transductive_sta_finetuning_robustness"
-PRUNING_EXPERIMENT = "cora_transductive_sta_pruning_robustness"
+CORE_EXPERIMENT = "cora_transductive_ownership_fidelity"
+FINETUNE_EXPERIMENT = "cora_transductive_finetuning_robustness"
+PRUNING_EXPERIMENT = "cora_transductive_pruning_robustness"
 
 
 def cosine(a: np.ndarray, b: np.ndarray) -> np.ndarray:

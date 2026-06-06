@@ -8,7 +8,7 @@ import numpy as np
 
 
 EPS = 1e-8
-EXPERIMENT = "cora_transductive_sta_effectiveness_fidelity"
+EXPERIMENT = "cora_transductive_ownership_fidelity"
 SLICE = "test"
 SPLIT_SEED = 20260606
 PROBABILITY_NAME_MAP = {

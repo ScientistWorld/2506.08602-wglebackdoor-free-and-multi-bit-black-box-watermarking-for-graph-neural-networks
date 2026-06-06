@@ -253,9 +253,9 @@ def main() -> None:
     parser.add_argument("--weight-decay", type=float, default=1e-4)
     parser.add_argument("--wm-coef", type=float, default=18.0)
     parser.add_argument("--verify-threshold", type=float, default=0.75)
-    parser.add_argument("--attack-finetune-epochs", type=int, default=200)
+    parser.add_argument("--attack-finetune-epochs", type=int, default=0)
     parser.add_argument("--attack-finetune-lr", type=float, default=5e-5)
-    parser.add_argument("--attack-prune-ratio", type=float, default=0.70)
+    parser.add_argument("--attack-prune-ratio", type=float, default=-1.0)
     args = parser.parse_args()
 
     set_seed(args.seed)
@@ -293,65 +293,97 @@ def main() -> None:
         args.wm_coef,
         args.verify_threshold,
     )
-    watermarked_finetuned = fine_tune_attack(
-        watermarked,
-        x,
-        edge_index,
-        y,
-        val_mask,
-        test_mask,
-        key_idx,
-        watermark,
-        args.attack_finetune_epochs,
-        args.attack_finetune_lr,
-    )
-    independent_finetuned = fine_tune_attack(
-        independent,
-        x,
-        edge_index,
-        y,
-        val_mask,
-        test_mask,
-        key_idx,
-        watermark,
-        args.attack_finetune_epochs,
-        args.attack_finetune_lr,
-    )
-    watermarked_pruned = l1_prune_attack(watermarked, args.attack_prune_ratio)
-    independent_pruned = l1_prune_attack(independent, args.attack_prune_ratio)
-
-    np.savez_compressed(
-        out_dir / "artifacts.npz",
-        x=graph["x"],
-        edge_index=graph["edge_index"],
-        y=graph["y"],
-        train_mask=graph["train_mask"],
-        val_mask=graph["val_mask"],
-        test_mask=graph["test_mask"],
-        key_edges=graph["edge_index"][:, key_idx.detach().cpu().numpy()],
-        watermark=watermark.detach().cpu().numpy(),
-        original_prob=model_prob(original, x, edge_index),
-        watermarked_prob=model_prob(watermarked, x, edge_index),
-        independent_prob=model_prob(independent, x, edge_index),
-        wgle_sta_finetuned_prob=model_prob(watermarked_finetuned, x, edge_index),
-        independent_gat_finetuned_prob=model_prob(independent_finetuned, x, edge_index),
-        wgle_sta_pruned_prob=model_prob(watermarked_pruned, x, edge_index),
-        independent_gat_pruned_prob=model_prob(independent_pruned, x, edge_index),
-    )
+    artifact_payload = {
+        "x": graph["x"],
+        "edge_index": graph["edge_index"],
+        "y": graph["y"],
+        "train_mask": graph["train_mask"],
+        "val_mask": graph["val_mask"],
+        "test_mask": graph["test_mask"],
+        "key_edges": graph["edge_index"][:, key_idx.detach().cpu().numpy()],
+        "watermark": watermark.detach().cpu().numpy(),
+        "original_prob": model_prob(original, x, edge_index),
+        "watermarked_prob": model_prob(watermarked, x, edge_index),
+        "independent_prob": model_prob(independent, x, edge_index),
+    }
     metrics = {
         "original_test_accuracy": accuracy(original, x, edge_index, y, test_mask),
         "watermarked_test_accuracy": accuracy(watermarked, x, edge_index, y, test_mask),
         "independent_test_accuracy": accuracy(independent, x, edge_index, y, test_mask),
         "watermarked_hms": watermark_hms(watermarked, x, edge_index, key_idx, watermark),
         "independent_hms": watermark_hms(independent, x, edge_index, key_idx, watermark),
-        "watermarked_finetuned_test_accuracy": accuracy(watermarked_finetuned, x, edge_index, y, test_mask),
-        "watermarked_finetuned_hms": watermark_hms(watermarked_finetuned, x, edge_index, key_idx, watermark),
-        "independent_finetuned_hms": watermark_hms(independent_finetuned, x, edge_index, key_idx, watermark),
-        "watermarked_pruned_test_accuracy": accuracy(watermarked_pruned, x, edge_index, y, test_mask),
-        "watermarked_pruned_hms": watermark_hms(watermarked_pruned, x, edge_index, key_idx, watermark),
-        "independent_pruned_hms": watermark_hms(independent_pruned, x, edge_index, key_idx, watermark),
         "n_bits": args.n_bits,
     }
+    if args.attack_finetune_epochs > 0:
+        watermarked_finetuned = fine_tune_attack(
+            watermarked,
+            x,
+            edge_index,
+            y,
+            val_mask,
+            test_mask,
+            key_idx,
+            watermark,
+            args.attack_finetune_epochs,
+            args.attack_finetune_lr,
+        )
+        independent_finetuned = fine_tune_attack(
+            independent,
+            x,
+            edge_index,
+            y,
+            val_mask,
+            test_mask,
+            key_idx,
+            watermark,
+            args.attack_finetune_epochs,
+            args.attack_finetune_lr,
+        )
+        artifact_payload.update(
+            {
+                "wgle_sta_finetuned_prob": model_prob(watermarked_finetuned, x, edge_index),
+                "independent_gat_finetuned_prob": model_prob(
+                    independent_finetuned, x, edge_index
+                ),
+            }
+        )
+        metrics.update(
+            {
+                "watermarked_finetuned_test_accuracy": accuracy(
+                    watermarked_finetuned, x, edge_index, y, test_mask
+                ),
+                "watermarked_finetuned_hms": watermark_hms(
+                    watermarked_finetuned, x, edge_index, key_idx, watermark
+                ),
+                "independent_finetuned_hms": watermark_hms(
+                    independent_finetuned, x, edge_index, key_idx, watermark
+                ),
+            }
+        )
+    if args.attack_prune_ratio >= 0:
+        watermarked_pruned = l1_prune_attack(watermarked, args.attack_prune_ratio)
+        independent_pruned = l1_prune_attack(independent, args.attack_prune_ratio)
+        artifact_payload.update(
+            {
+                "wgle_sta_pruned_prob": model_prob(watermarked_pruned, x, edge_index),
+                "independent_gat_pruned_prob": model_prob(independent_pruned, x, edge_index),
+            }
+        )
+        metrics.update(
+            {
+                "watermarked_pruned_test_accuracy": accuracy(
+                    watermarked_pruned, x, edge_index, y, test_mask
+                ),
+                "watermarked_pruned_hms": watermark_hms(
+                    watermarked_pruned, x, edge_index, key_idx, watermark
+                ),
+                "independent_pruned_hms": watermark_hms(
+                    independent_pruned, x, edge_index, key_idx, watermark
+                ),
+            }
+        )
+
+    np.savez_compressed(out_dir / "artifacts.npz", **artifact_payload)
     (out_dir / "method_metrics.json").write_text(json.dumps(metrics, indent=2, sort_keys=True))
     print(json.dumps(metrics, indent=2, sort_keys=True))
 

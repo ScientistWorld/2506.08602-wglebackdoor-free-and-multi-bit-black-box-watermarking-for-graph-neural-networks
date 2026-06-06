@@ -10,7 +10,7 @@
 
 ## Baselines and Targets
 
-For the core Cora transductive setting, the paper reports 82.14% original GAT test accuracy and 78.67% protected-model test accuracy for the training-graph-available setting. It reports 100% OVA, 0% FPR, independently trained model HMS around 0.46/0.53 Q1/Q3, and protected-model HMS around 0.95/0.97 Q1/Q3 at threshold 0.75.
+For the core Cora transductive setting, the paper reports 82.14% unprotected reference-model test accuracy and 78.67% protected-model test accuracy for the training-graph-available setting. It reports 100% OVA, 0% FPR, independently trained model HMS around 0.46/0.53 Q1/Q3, and protected-model HMS around 0.95/0.97 Q1/Q3 at threshold 0.75.
 
 ## Evaluation Protocol
 

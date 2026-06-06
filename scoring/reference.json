@@ -1,7 +1,7 @@
 {
   "experiments": {
-    "cora_transductive_sta_effectiveness_fidelity": {
-      "description": "Cora transductive node classification, training-graph-available ownership verification and fidelity (Tables III and IV).",
+    "cora_transductive_ownership_fidelity": {
+      "description": "Cora transductive node classification, training-graph-available ownership verification and task fidelity (Tables III and IV).",
       "weight": 0.7,
       "primary_metric": "hamming_similarity",
       "metrics": {
@@ -38,12 +38,12 @@
         "accuracy_drop": {
           "higher_is_better": false,
           "coefficient": -0.4,
-          "description": "Absolute test-accuracy loss relative to the unwatermarked original GAT artifact."
+          "description": "Absolute test-accuracy loss relative to the unprotected reference model artifact."
         },
         "balanced_accuracy_drop": {
           "higher_is_better": false,
           "coefficient": -0.25,
-          "description": "Balanced-accuracy loss relative to the unwatermarked original GAT artifact."
+          "description": "Balanced-accuracy loss relative to the unprotected reference model artifact."
         }
       },
       "results": {
@@ -71,8 +71,8 @@
         }
       }
     },
-    "cora_transductive_sta_finetuning_robustness": {
-      "description": "Cora transductive S.T.A. ownership verification after 200 fine-tuning epochs on the adversary graph (Table VI).",
+    "cora_transductive_finetuning_robustness": {
+      "description": "Cora transductive ownership verification after 200 fine-tuning epochs on the adversary graph (Table VI).",
       "weight": 0.2,
       "primary_metric": "ownership_verification_accuracy",
       "metrics": {
@@ -99,7 +99,7 @@
         "accuracy_drop": {
           "higher_is_better": false,
           "coefficient": -0.2,
-          "description": "Post-attack accuracy loss relative to the unwatermarked original GAT artifact."
+          "description": "Post-attack accuracy loss relative to the unprotected reference model artifact."
         }
       },
       "results": {
@@ -117,8 +117,8 @@
         }
       }
     },
-    "cora_transductive_sta_pruning_robustness": {
-      "description": "Cora transductive S.T.A. ownership verification after 70% L1 pruning (Table V).",
+    "cora_transductive_pruning_robustness": {
+      "description": "Cora transductive ownership verification after 70% L1 pruning (Table V).",
       "weight": 0.1,
       "primary_metric": "ownership_verification_accuracy",
       "metrics": {
@@ -145,7 +145,7 @@
         "accuracy_drop": {
           "higher_is_better": false,
           "coefficient": -0.2,
-          "description": "Post-attack accuracy loss relative to the unwatermarked original GAT artifact."
+          "description": "Post-attack accuracy loss relative to the unprotected reference model artifact."
         }
       },
       "results": {

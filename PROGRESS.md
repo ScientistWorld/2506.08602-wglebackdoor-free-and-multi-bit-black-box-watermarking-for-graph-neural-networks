@@ -22,10 +22,9 @@
 
 ## Remaining
 
-- A new job is prepared to extend the artifact contract with Cora S.T.A. fine-tuning and 70% L1-pruning robustness outputs. This should be evaluated before claiming `core_claim_plus`.
 - Higher milestones would require reproducing more of the paper's matrix: additional datasets, GNN architectures, S.T.M., or robustness attacks.
 - The current environment is scoped to the Cora/GAT S.T.A. core claim.
-- Robustness tables in the paper have explicit reference numbers, but honestly reproducing them would require adding attack-specific checkpoint artifacts and evaluation contracts rather than reusing saved probabilities.
+- Robustness tables in the paper have explicit reference numbers, but they are not included in current `scores.json`; reproducing them would require running the optional attack artifact paths and validating those results in a managed job.
 
 ## Issues
 
@@ -40,4 +39,4 @@
 - The paper averages over many watermarked and independent models; this scoped core reproduction starts with one watermarked model and one independently trained model to validate the central computation within a quick job.
 - The paper uses CitationFull Cora_ML through PyG in the released code; this reproduction uses the smaller public Planetoid Cora files to keep downloads minimal, while preserving the paper's 40/30/30 split, GAT-family model, S.T.A. edge-selection rule, LDDE loss, and black-box extraction.
 - The paper trains Cora GAT for 500 iterations with larger hidden channels; this reproduction uses the same GAT family and WGLE loss but reduced hidden width/epochs for a quick managed job.
-- The queued robustness extension follows the paper's 200-epoch adversary-graph fine-tuning and 70% pruning attack settings, but still evaluates only one protected model and one independent model rather than the paper's 50/50 model population.
+- Optional robustness code paths are present for 200-epoch adversary-graph fine-tuning and 70% pruning attack artifacts, but they have not been validated by a managed job and are not part of the claimed `core_claim` score.
