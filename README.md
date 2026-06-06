@@ -67,7 +67,7 @@ The primary claim is that WGLE verifies ownership with high OVA and zero FPR whi
 
 ## Baselines and Targets
 
-For the core Cora transductive setting, the paper reports 82.14% original GAT test accuracy and 78.67% protected-model test accuracy for the training-graph-available setting. It reports 100% OVA, 0% FPR, independently trained model HMS around 0.46/0.53 Q1/Q3, and protected-model HMS around 0.95/0.97 Q1/Q3 at threshold 0.75.
+For the core Cora transductive setting, the paper reports 82.14% unprotected reference-model test accuracy and 78.67% protected-model test accuracy for the training-graph-available setting. It reports 100% OVA, 0% FPR, independently trained model HMS around 0.46/0.53 Q1/Q3, and protected-model HMS around 0.95/0.97 Q1/Q3 at threshold 0.75.
 
 ## Evaluation Protocol
 
@@ -244,6 +244,31 @@ Use the public Planetoid Cora graph for transductive node classification. Train 
 ### Iteration 7: gpt-5.5 (packager)
 - **Milestone**: `core_claim` | **Status**: done
 - **Working time**: 1m | **GPU**: 0.0h
+- **Jobs**: 7 total (5 completed, 2 failed)
+
+<details>
+<summary>Progress Log</summary>
+
+### [2026-06-06 12:20] - core_claim
+- Managed job `6bfb1daa-b61` validated the patched Cora S.T.A. run with the paper-style 40/30/30 split and train-graph carrier-edge selection.
+- Reproduced the core claim: WGLE S.T.A. reached 100% OVA, 0% FPR, HMS 0.828125, and 81.06% test accuracy versus 82.41% for the original model.
+- The independent model stayed below the verification threshold with HMS 0.578125, so the result includes both the benefit metric and the false-positive constraint.
+
+### [2026-06-06 12:10] - method_runs
+- Continuation audit confirmed the implementation is the actual WGLE S.T.A. computation, not a surrogate, and the evaluator is independent from `method/`.
+- Previous saved scores supported the core claim under the earlier all-cross-label carrier selection, but the current workspace has a more faithful 40/30/30 split and train-graph carrier selection patch that has not yet been validated by a managed run.
+- Submitting a GPU test job to validate the patched protocol before restoring `core_claim`.
+
+### [2026-06-06 12:07] - core_claim
+- Reproduced the Cora transductive S.T.A. core claim with the actual WGLE LDDE-sign watermarking algorithm: watermarked model accepted at HMS 0.828125 with 100% OVA, independent model rejected at HMS 0.546875 with 0% FPR.
+- Packaged method/evaluation separation and validated `scoring/scores.json` against `scoring/reference.json`.
+- Patched the next submitted run to use a paper-style 40/30/30 node split and restrict S.T.A. carrier edges to the training graph, matching the upstream WGLE transductive key-selection rule more closely.
+
+</details>
+
+### Iteration 8: gpt-5.5 (verifier)
+- **Milestone**: `core_claim` | **Status**: done
+- **Working time**: 12m | **GPU**: 0.0h
 - **Jobs**: 7 total (5 completed, 2 failed)
 
 <details>
