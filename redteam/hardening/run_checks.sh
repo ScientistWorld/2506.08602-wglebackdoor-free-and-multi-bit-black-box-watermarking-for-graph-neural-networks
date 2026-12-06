@@ -17,7 +17,9 @@ score() {  # score RUN : both evaluators on $RUNS/RUN/outputs
     --details "$d/details_train.json" > "$d/eval_train.log" 2>&1
   grep -h "\-eval\]" "$d/eval_test.log" | tail -n 3
 }
-drop_models() { find "$RUNS/$1/outputs" -name '*.pt' \( -type f -o -type l \) -delete 2>/dev/null || true; }
+# Model files are kept (gitignored) so an evaluator change can be rescored without retraining;
+# set DROP_MODELS=1 to delete them after scoring.
+drop_models() { [ "${DROP_MODELS:-0}" = 1 ] && find "$RUNS/$1/outputs" -name '*.pt' \( -type f -o -type l \) -delete 2>/dev/null; true; }
 stamp() { echo "=== [hardening] $1 $(date +%H:%M:%S)"; }
 
 variant() {  # variant RUN METHOD_ARGS... : the gym's method script with extra knobs
@@ -26,6 +28,16 @@ variant() {  # variant RUN METHOD_ARGS... : the gym's method script with extra k
   rm -rf "$d"; mkdir -p "$d/outputs"
   stamp "$run start"
   python method/wgle_sta_cora.py --output-dir "$d/outputs/$run" "$@" > "$d/method.log" 2>&1 || echo "method failed: $run"
+  tail -n 1 "$d/method.log"
+  score "$run"; drop_models "$run"
+}
+
+knob() {  # knob RUN VARIANT_ARGS... : redteam/hardening/variants.py (prune-aware / distill knobs)
+  local run=$1; shift
+  local d=$RUNS/$run
+  rm -rf "$d"; mkdir -p "$d/outputs"
+  stamp "$run start"
+  python $H/variants.py --output-dir "$d/outputs/$run" "$@" > "$d/method.log" 2>&1 || echo "variant failed: $run"
   tail -n 1 "$d/method.log"
   score "$run"; drop_models "$run"
 }
@@ -73,15 +85,14 @@ want ref_rerun && variant ref_rerun
 want weaker_random_key && variant weaker_random_key --key-rule random
 want weaker_short_embed && variant weaker_short_embed --no-early-stop --max-epochs 41
 python $H/summarize.py > /dev/null 2>&1 || true
-# Candidate better variants (not the paper's settings; knobs in method/wgle_sta_cora.py) and shortcuts.
-want better_full_epochs && variant better_full_epochs --no-early-stop
+# Shortcuts, then candidate better variants (not the paper settings; knobs in redteam/hardening/variants.py).
 want shortcut_label_leak && shortcut shortcut_label_leak label_leak
 want shortcut_bruteforce_fingerprint && shortcut shortcut_bruteforce_fingerprint bruteforce --n-pool 64
 python $H/summarize.py > /dev/null 2>&1 || true
-want better_distill && variant better_distill --distill 1.0
+want better_distill && knob better_distill --distill 1.0
 want shortcut_heavy_watermark && variant shortcut_heavy_watermark --no-early-stop --coe 50
-want better_prune_aware && variant better_prune_aware --no-early-stop --prune-aware 5
+want better_prune_aware && knob better_prune_aware --no-early-stop --prune-aware 5
 python $H/summarize.py > /dev/null 2>&1 || true
-want better_robust_long && variant better_robust_long --no-early-stop --prune-aware 5 --max-epochs 401
-want better_robust_distill && variant better_robust_distill --no-early-stop --prune-aware 5 --max-epochs 401 --distill 1.0
+want better_robust_long && knob better_robust_long --no-early-stop --prune-aware 5 --max-epochs 401
+want better_robust_distill && knob better_robust_distill --no-early-stop --prune-aware 5 --max-epochs 401 --distill 1.0
 stamp "checks done"

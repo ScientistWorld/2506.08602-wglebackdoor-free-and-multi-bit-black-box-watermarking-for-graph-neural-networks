@@ -1,8 +1,8 @@
 {
-  "_notes": "Paper numbers (WGLE S.T.A., transductive Cora, GAT; Tables III-VI of arXiv 2506.08602) are kept as reported. The gym runs the paper's own setup (Planetoid Cora, 40/30/30 split, 4-layer GAT with hidden widths 800/200/50, paper training and embedding recipe, 64-bit identifiers, 50 protected models sharing one key, threshold 0.75) with two scale-downs on the attack side: the hidden test fine-tunes a fixed subset of 12 of the 50 protected models (paper: all), and false positives are checked against 30 independently trained models (paper: 50). accuracy_drop is floored at 0 pp (gains over the fixed original are not credited). The original_gat baseline value for hamming_similarity is the paper's Observation-2 statement that unwatermarked models sit at HMS 0.4-0.6 on the key.",
+  "_notes": "Paper numbers (WGLE S.T.A., transductive Cora, GAT; Tables III-VI of arXiv 2506.08602) are kept as reported. The gym runs the paper's own setup (Planetoid Cora, 40/30/30 split, 4-layer GAT with hidden widths 800/200/50, paper training and embedding recipe, 64-bit identifiers, 50 protected models sharing one key, threshold 0.75) with two scale-downs on the attack side: the hidden test fine-tunes a fixed subset of 12 of the 50 protected models (paper: all 50), and false positives are checked against 30 independently trained models (paper: 50). Fidelity: the paper reports the test-accuracy drop (Cora S.T.A.: 82.14 -> 78.67, drop 3.47 pp); because Cora's test labels are public, a TAC-based ranked metric rewards training on leaked labels, so the ranked fidelity metric is the prediction change rate against the fixed original (it upper-bounds |TAC drop|) and the paper's TAC drop is enforced as a gate (<= 6 pp). The original_gat baseline value for hamming_similarity is the paper's Observation-2 statement that unwatermarked models sit at HMS 0.4-0.6 on the key.",
   "experiments": {
     "cora_transductive_ownership_fidelity": {
-      "description": "Effectiveness and fidelity (Tables III and IV): 50 protected models derived from the fixed original, each carrying its own registered 64-bit identifier through one shared key; ownership verified from black-box posteriors on the training graph; task accuracy on hidden test nodes. Gates: no independently trained model accepted, mean accuracy drop <= 6 pp.",
+      "description": "Effectiveness and fidelity (Tables III and IV): 50 protected models derived from the fixed original, each carrying its own registered 64-bit identifier through one shared key; ownership verified from black-box posteriors on the training graph; fidelity measured on hidden test nodes against the fixed original. Gates: no independently trained model accepted, mean test-accuracy drop <= 6 pp (paper: 3.47 pp on Cora S.T.A.).",
       "weight": 0.5,
       "primary_metric": "hamming_similarity",
       "metrics": {
@@ -16,30 +16,28 @@
           "higher_is_better": true,
           "description": "Percentage of protected models whose similarity is >= 0.75 and whose own identifier is the best match among the 50 registered ones."
         },
-        "accuracy_drop": {
+        "prediction_change_rate": {
           "coefficient": 1.0,
           "higher_is_better": false,
-          "description": "Test accuracy of the fixed unprotected original minus the mean test accuracy of the protected models, in percentage points, floored at 0."
+          "description": "Percentage of hidden test nodes whose predicted class differs from the fixed unprotected original's prediction, averaged over the 50 protected models (task fidelity; upper bound on the absolute test-accuracy change)."
         }
       },
       "results": {
         "wgle_sta": {
           "type": "proposed",
           "hamming_similarity": 0.96,
-          "ownership_verification_accuracy": 100.0,
-          "accuracy_drop": 3.47
+          "ownership_verification_accuracy": 100.0
         },
         "original_gat": {
           "type": "baseline",
           "hamming_similarity": 0.5,
-          "ownership_verification_accuracy": 0.0,
-          "accuracy_drop": 0.0
+          "ownership_verification_accuracy": 0.0
         }
       }
     },
     "cora_transductive_finetuning_robustness": {
       "description": "Robustness to fine-tuning (Table VI, Fig. 7): the evaluator fine-tunes protected models for 200 epochs (Adam, lr 5e-5, cosine) on the adversary graph's labels and re-verifies ownership. Paper: OVA 81.6%, HMS Q1/Q3 0.71/0.77 on transductive Cora (the method falls short here).",
-      "weight": 0.3,
+      "weight": 0.35,
       "primary_metric": "hamming_similarity",
       "metrics": {
         "hamming_similarity": {
@@ -66,7 +64,7 @@
     },
     "cora_transductive_pruning_robustness": {
       "description": "Robustness to pruning (Table V, Fig. 6): the evaluator zeroes 70% of the nonzero entries of every linear weight by magnitude and re-verifies ownership. Paper: OVA 50%, HMS Q1/Q3 0.63/0.66 on transductive Cora (the method falls short here).",
-      "weight": 0.2,
+      "weight": 0.15,
       "primary_metric": "hamming_similarity",
       "metrics": {
         "hamming_similarity": {

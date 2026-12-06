@@ -53,9 +53,6 @@ class EmbedConfig:
     stop_hms: float = 0.99
     check_every: int = 20
     early_stop: bool = True
-    prune_aware: float = 0.0     # variant knob (not in the paper): weight of a pruned-copy watermark loss
-    prune_ratio: float = 0.7
-    distill: float = 0.0         # variant knob (not in the paper): KL to the original's posteriors on all nodes
 
 
 def set_seed(seed: int) -> None:
@@ -113,43 +110,6 @@ def select_key_random(edge_index: torch.Tensor, train_mask: torch.Tensor, n_bits
     return edge_index[:, cand[perm]].clone()
 
 
-def linear_weights(model: torch.nn.Module) -> list[torch.nn.Parameter]:
-    from torch_geometric.nn import Linear as PygLinear
-
-    out, seen = [], set()
-    for module in model.modules():
-        if isinstance(module, (PygLinear, torch.nn.Linear)) and id(module) not in seen:
-            seen.add(id(module))
-            out.append(module.weight)
-    return out
-
-
-def pruned_watermark_grads(model, lin_params, ratio, x, edge_index, key, target):
-    """Gradient of the watermark loss evaluated on a magnitude-pruned copy of the weights."""
-    params = list(model.parameters())
-    saved, masks = [], {}
-    with torch.no_grad():
-        for p in lin_params:
-            flat = p.detach().abs().flatten()
-            k = int(round(ratio * flat.numel()))
-            if k <= 0:
-                continue
-            thr = flat.kthvalue(k).values
-            mask = (p.detach().abs() > thr).to(p.dtype)
-            saved.append((p, p.detach().clone()))
-            masks[id(p)] = mask
-            p.mul_(mask)
-    try:
-        out = model(x, edge_index)
-        loss_p = F.binary_cross_entropy_with_logits(ldde(out.softmax(dim=1), x, key), target)
-        grads = torch.autograd.grad(loss_p, params, allow_unused=True)
-    finally:
-        with torch.no_grad():
-            for p, s in saved:
-                p.copy_(s)
-    return grads, masks
-
-
 def embed_watermark(original: torch.nn.Module, x: torch.Tensor, edge_index: torch.Tensor, y: torch.Tensor,
                     label_mask: torch.Tensor, key: torch.Tensor, watermark: torch.Tensor,
                     cfg: EmbedConfig) -> tuple[torch.nn.Module, dict]:
@@ -158,39 +118,15 @@ def embed_watermark(original: torch.nn.Module, x: torch.Tensor, edge_index: torc
     opt = torch.optim.Adam(model.parameters(), lr=cfg.wm_lr, weight_decay=cfg.weight_decay)
     sched = torch.optim.lr_scheduler.CosineAnnealingLR(opt, T_max=128, eta_min=1e-5)
     target = watermark.float()
-    params = list(model.parameters())
-    lin = linear_weights(model) if cfg.prune_aware > 0 else []
-    teacher = None
-    if cfg.distill > 0:
-        with torch.no_grad():
-            original.eval()
-            teacher = original(x, edge_index).softmax(dim=1)
     epochs_run = 0
     for epoch in range(cfg.max_epochs):
         model.train()
-        extra = None
-        if cfg.prune_aware > 0:
-            extra = pruned_watermark_grads(model, lin, cfg.prune_ratio, x, edge_index, key, target)
         opt.zero_grad()
         out = model(x, edge_index)
         loss_main = F.cross_entropy(out[label_mask], y[label_mask])
         loss_wm = F.binary_cross_entropy_with_logits(ldde(out.softmax(dim=1), x, key), target)
         loss = loss_main + cfg.coe * loss_wm
-        if teacher is not None:
-            loss = loss + cfg.distill * F.kl_div(F.log_softmax(out, dim=1), teacher, reduction="batchmean")
         loss.backward()
-        if extra is not None:
-            grads, masks = extra
-            with torch.no_grad():
-                for p, g in zip(params, grads):
-                    if g is None:
-                        continue
-                    if id(p) in masks:
-                        g = g * masks[id(p)]
-                    if p.grad is None:
-                        p.grad = cfg.prune_aware * g
-                    else:
-                        p.grad.add_(g, alpha=cfg.prune_aware)
         opt.step()
         sched.step()
         epochs_run = epoch + 1
@@ -239,8 +175,6 @@ def main() -> None:
     p.add_argument("--coe", type=float, default=5.0)
     p.add_argument("--max-epochs", type=int, default=201)
     p.add_argument("--no-early-stop", action="store_true")
-    p.add_argument("--prune-aware", type=float, default=0.0)
-    p.add_argument("--distill", type=float, default=0.0)
     p.add_argument("--max-models", type=int, default=0, help="debug: embed only the first N identifiers")
     args = p.parse_args()
 
@@ -257,8 +191,7 @@ def main() -> None:
         key = select_key_random(edge_index, train_mask, n_bits, args.seed)
 
     cfg = EmbedConfig(wm_lr=args.wm_lr, coe=args.coe, max_epochs=args.max_epochs,
-                      early_stop=not args.no_early_stop, prune_aware=args.prune_aware,
-                      distill=args.distill)
+                      early_stop=not args.no_early_stop)
     out_dir = Path(args.output_dir)
     models_dir = prepare_output(out_dir)
     np.save(out_dir / "key_edges.npy", key.detach().cpu().numpy().astype(np.int64))

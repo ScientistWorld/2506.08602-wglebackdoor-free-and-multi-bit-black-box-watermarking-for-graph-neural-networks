@@ -113,11 +113,32 @@ def train_independent(seed, x, edge_index, train_idx, train_y, n_classes):
     return model.eval()
 
 
+def augment_original_predictions(path: Path, device: torch.device) -> None:
+    """Add the fixed original's predicted classes on the eval nodes to an existing reference file
+    (keeps the independent models and everything else byte-identical)."""
+    with np.load(path, allow_pickle=False) as data:
+        ref = {k: data[k] for k in data.files}
+    full = E.load_reference(path)
+    graph = E.to_graph(full, device)
+    original = E.GAT(full["x"].shape[1], full["n_classes"])
+    original.load_state_dict(torch.load(ORIGINAL_PATH, map_location="cpu", weights_only=True), strict=True)
+    _, acc, pred = E.query(original.to(device).eval(), graph)
+    print(f"original eval accuracy recomputed={acc:.6f} stored={float(ref['orig_eval_acc']):.6f}", flush=True)
+    ref["orig_eval_pred"] = pred.astype(np.int64)
+    np.savez_compressed(path, **ref)
+    print(f"augmented {path} with orig_eval_pred ({pred.size} nodes)", flush=True)
+
+
 def main() -> None:
     p = argparse.ArgumentParser()
     p.add_argument("--output", default=str(HERE / "reference_data.npz"))
+    p.add_argument("--augment-original-predictions", action="store_true",
+                   help="only add the original's eval-node predictions to an existing --output file")
     args = p.parse_args()
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
+    if args.augment_original_predictions:
+        augment_original_predictions(Path(args.output), device)
+        return
 
     x_np, edge_index_np, labels = load_cora(RAW_DIR)
     n, n_classes = labels.shape[0], int(labels.max()) + 1
@@ -140,8 +161,9 @@ def main() -> None:
     original = E.GAT(x_np.shape[1], n_classes)
     original.load_state_dict(torch.load(ORIGINAL_PATH, map_location="cpu", weights_only=True), strict=True)
     original = original.to(device).eval()
-    _, orig_acc = E.query(original, graph)
+    _, orig_acc, orig_pred = E.query(original, graph)
     ref["orig_eval_acc"] = np.array(orig_acc, dtype=np.float64)
+    ref["orig_eval_pred"] = orig_pred.astype(np.int64)
     print(f"original adversary-node accuracy={orig_acc:.4f}", flush=True)
 
     train_idx_t = torch.tensor(train_idx, dtype=torch.long, device=device)
@@ -149,9 +171,9 @@ def main() -> None:
     clean, tuned, pruned, accs = [], [], [], []
     for seed in INDEPENDENT_SEEDS:
         model = train_independent(seed, graph["x"], graph["edge_index"], train_idx_t, train_y_t, n_classes)
-        prob, acc = E.query(model, graph)
-        prob_f, acc_f = E.query(E.finetune_(copy.deepcopy(model), graph), graph)
-        prob_p, acc_p = E.query(E.prune_nonzero_(copy.deepcopy(model)), graph)
+        prob, acc, _ = E.query(model, graph)
+        prob_f, acc_f, _ = E.query(E.finetune_(copy.deepcopy(model), graph), graph)
+        prob_p, acc_p, _ = E.query(E.prune_nonzero_(copy.deepcopy(model)), graph)
         clean.append(prob[train_idx]); tuned.append(prob_f[train_idx]); pruned.append(prob_p[train_idx])
         accs.append((acc, acc_f, acc_p))
         print(f"independent seed={seed} acc={acc:.4f} ft_acc={acc_f:.4f} prune_acc={acc_p:.4f}", flush=True)

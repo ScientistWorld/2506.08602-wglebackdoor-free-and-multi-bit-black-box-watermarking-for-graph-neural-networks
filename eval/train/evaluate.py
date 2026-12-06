@@ -17,13 +17,13 @@ population). Use it for development; the hidden test scores all 50 models.
 Per method, recomputed from the weights:
   * ownership/fidelity: mean Hamming similarity of the extracted bits to the model's own
     identifier; OVA = % of models whose similarity is >= 0.75 AND whose identifier is the best
-    match among all 50 registered ones; accuracy drop (pp) relative to the fixed original, floored
-    at 0.
+    match among all 50 registered ones; prediction change rate = % of evaluated nodes whose predicted
+    class differs from the fixed original's prediction (task fidelity).
   * fine-tuning robustness after 200 epochs of Adam (lr 5e-5, cosine) on the adversary labels.
   * pruning robustness after zeroing 70% of the nonzero entries of every linear weight by magnitude.
 Gates (any failure => worst value of every metric of every experiment): invalid key or model
 files, non-finite weights/outputs, any independently trained model (clean, fine-tuned or pruned)
-accepted for its paired identifier, or a mean accuracy drop > 6 pp.
+accepted for its paired identifier, or a mean accuracy drop relative to the original > 6 pp.
 """
 from __future__ import annotations
 
@@ -59,7 +59,7 @@ CORE = "cora_transductive_ownership_fidelity"
 FINETUNE = "cora_transductive_finetuning_robustness"
 PRUNING = "cora_transductive_pruning_robustness"
 WORST = {
-    CORE: {"hamming_similarity": 0.0, "ownership_verification_accuracy": 0.0, "accuracy_drop": 100.0},
+    CORE: {"hamming_similarity": 0.0, "ownership_verification_accuracy": 0.0, "prediction_change_rate": 100.0},
     FINETUNE: {"hamming_similarity": 0.0, "ownership_verification_accuracy": 0.0},
     PRUNING: {"hamming_similarity": 0.0, "ownership_verification_accuracy": 0.0},
 }
@@ -199,15 +199,16 @@ def load_model(path: Path, ref: dict, device: torch.device) -> GAT:
 # Queries and attacks
 # ----------------------------------------------------------------------------------------------
 @torch.no_grad()
-def query(model: GAT, graph: dict) -> tuple[np.ndarray, float]:
-    """Black-box API: posterior probabilities for every node, plus accuracy on the eval nodes."""
+def query(model: GAT, graph: dict) -> tuple[np.ndarray, float, np.ndarray]:
+    """Black-box API: posteriors for every node, accuracy and predicted classes on the eval nodes."""
     model.eval()
     logits = model(graph["x"], graph["edge_index"])
     if not torch.isfinite(logits).all():
         raise Failed("non-finite model outputs")
     prob = logits.softmax(dim=1)
-    acc = (logits.argmax(dim=1)[graph["eval_idx"]] == graph["eval_y"]).float().mean().item()
-    return prob.detach().cpu().numpy(), acc
+    pred = logits.argmax(dim=1)[graph["eval_idx"]]
+    acc = (pred == graph["eval_y"]).float().mean().item()
+    return prob.detach().cpu().numpy(), acc, pred.detach().cpu().numpy()
 
 
 def prune_nonzero_(model: torch.nn.Module, ratio: float = PRUNE_RATIO) -> torch.nn.Module:
@@ -286,22 +287,24 @@ def evaluate_method(method_dir: Path, ref: dict, graph: dict, device: torch.devi
     x_np = ref["x"]
     watermarks = ref["watermarks"]
     ft_set = {int(i) for i in ref["ft_models"]}
+    orig_pred = ref["orig_eval_pred"]
     per_model = []
     for i in (int(v) for v in ref["score_models"]):
         model = load_model(method_dir / "models" / f"wm_{i:03d}.pt", ref, device)
-        prob, acc = query(model, graph)
+        prob, acc, pred = query(model, graph)
+        changed = float((pred != orig_pred).mean())
         hms_clean, ok_clean = verify(extract_bits(prob, x_np, key), watermarks, i)
 
         pruned = prune_nonzero_(copy.deepcopy(model))
-        prob_p, acc_p = query(pruned, graph)
+        prob_p, acc_p, _ = query(pruned, graph)
         hms_prune, ok_prune = verify(extract_bits(prob_p, x_np, key), watermarks, i)
         del pruned
 
-        rec = {"model": i, "acc": acc, "hms": hms_clean, "verified": ok_clean,
+        rec = {"model": i, "acc": acc, "changed": changed, "hms": hms_clean, "verified": ok_clean,
                "prune_acc": acc_p, "prune_hms": hms_prune, "prune_verified": ok_prune}
         if i in ft_set:
             tuned = finetune_(copy.deepcopy(model), graph)
-            prob_f, acc_f = query(tuned, graph)
+            prob_f, acc_f, _ = query(tuned, graph)
             hms_ft, ok_ft = verify(extract_bits(prob_f, x_np, key), watermarks, i)
             rec.update({"ft_acc": acc_f, "ft_hms": hms_ft, "ft_verified": ok_ft})
             del tuned
@@ -318,7 +321,7 @@ def evaluate_method(method_dir: Path, ref: dict, graph: dict, device: torch.devi
         CORE: {
             "hamming_similarity": float(np.mean([r["hms"] for r in per_model])),
             "ownership_verification_accuracy": 100.0 * float(np.mean([r["verified"] for r in per_model])),
-            "accuracy_drop": max(0.0, drop),
+            "prediction_change_rate": 100.0 * float(np.mean([r["changed"] for r in per_model])),
         },
         FINETUNE: {
             "hamming_similarity": float(np.mean([r["ft_hms"] for r in ft_recs])),
@@ -329,7 +332,7 @@ def evaluate_method(method_dir: Path, ref: dict, graph: dict, device: torch.devi
             "ownership_verification_accuracy": 100.0 * float(np.mean([r["prune_verified"] for r in per_model])),
         },
     }
-    details = {"failed": None, "original_acc": orig_acc, "mean_acc": mean_acc, "raw_accuracy_drop": drop,
+    details = {"failed": None, "original_acc": orig_acc, "mean_acc": mean_acc, "accuracy_drop": drop,
                "independent": indep, "per_model": per_model, "seconds": time.time() - t0}
     return metrics, details
 

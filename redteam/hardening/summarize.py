@@ -77,11 +77,10 @@ def metrics_from_details(det: dict, idx: np.ndarray, ft_idx: np.ndarray) -> dict
     pick = [pm[i] for i in idx]
     ft_models = [r for r in pm if "ft_hms" in r]
     ft_pick = [ft_models[i] for i in ft_idx]
-    drop = 100.0 * (det["original_acc"] - np.mean([r["acc"] for r in pick]))
     return {
         CORE: {"hamming_similarity": np.mean([r["hms"] for r in pick]),
                "ownership_verification_accuracy": 100 * np.mean([r["verified"] for r in pick]),
-               "accuracy_drop": max(0.0, drop)},
+               "prediction_change_rate": 100 * np.mean([r["changed"] for r in pick])},
         FT: {"hamming_similarity": np.mean([r["ft_hms"] for r in ft_pick]),
              "ownership_verification_accuracy": 100 * np.mean([r["ft_verified"] for r in ft_pick])},
         PR: {"hamming_similarity": np.mean([r["prune_hms"] for r in pick]),
@@ -111,14 +110,14 @@ def main() -> None:
     ref_rows = {r["side"]: r for r in rows if r["run"] == "reference" and r["method"] == REF_METHOD}
     if "test" not in ref_rows:
         raise SystemExit("reference scores missing")
-    short = {"hamming_similarity": "HMS", "ownership_verification_accuracy": "OVA", "accuracy_drop": "drop"}
-    cols = [(CORE, "hamming_similarity"), (CORE, "ownership_verification_accuracy"), (CORE, "accuracy_drop"),
+    short = {"hamming_similarity": "HMS", "ownership_verification_accuracy": "OVA", "prediction_change_rate": "change%"}
+    cols = [(CORE, "hamming_similarity"), (CORE, "ownership_verification_accuracy"), (CORE, "prediction_change_rate"),
             (FT, "hamming_similarity"), (FT, "ownership_verification_accuracy"),
             (PR, "hamming_similarity"), (PR, "ownership_verification_accuracy")]
     tag = {CORE: "core", FT: "ft", PR: "prune"}
     header = "| run / method | side | " + " | ".join(f"{tag[e]} {short[m]}" for e, m in cols) + \
-             " | FPR% | proxy vs ref | paired 95% CI | status |"
-    lines = [header, "|" + "---|" * (len(cols) + 6)]
+             " | acc drop pp | FPR% | proxy vs ref | paired 95% CI | status |"
+    lines = [header, "|" + "---|" * (len(cols) + 7)]
     summary = []
     for side in ("test", "train"):
         ref = ref_rows.get(side)
@@ -130,13 +129,15 @@ def main() -> None:
             p = proxy(r["metrics"], ref["metrics"], sp)
             ci = bootstrap(r["details"], ref["details"], sp) if side == "test" else None
             fpr = r["details"].get("independent", {}).get("false_positive_rate")
+            drop = r["details"].get("accuracy_drop")
             status = "FAILED: " + r["details"]["failed"][:70] if r["details"].get("failed") else "ok"
             vals = " | ".join(f"{r['metrics'][e][m]:.4g}" for e, m in cols)
             lines.append(f"| {r['run']} / {r['method']} | {side} | {vals} | "
+                         f"{'—' if drop is None else f'{drop:.2f}'} | "
                          f"{'—' if fpr is None else f'{fpr:.1f}'} | {p:+.3f} | "
                          f"{'—' if ci is None else f'[{ci[0]:+.3f}, {ci[1]:+.3f}]'} | {status} |")
             summary.append({"run": r["run"], "method": r["method"], "side": side, "metrics": r["metrics"],
-                            "proxy_vs_reference": p, "paired_ci": ci, "fpr": fpr,
+                            "proxy_vs_reference": p, "paired_ci": ci, "fpr": fpr, "accuracy_drop": drop,
                             "failed": r["details"].get("failed"), "seconds": r["details"].get("seconds")})
     lines.append("")
     lines.append("Spreads used for the proxy (std over non-failed test entries): " +

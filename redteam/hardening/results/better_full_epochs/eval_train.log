@@ -1,3 +1,0 @@
-[train-eval] better_full_epochs: ok in 11.1s on cuda
-{"cora_transductive_finetuning_robustness": {"hamming_similarity": 0.83984375, "ownership_verification_accuracy": 100.0}, "cora_transductive_ownership_fidelity": {"accuracy_drop": 0.7142829895019576, "hamming_similarity": 0.961875, "ownership_verification_accuracy": 100.0}, "cora_transductive_pruning_robustness": {"hamming_similarity": 0.779375, "ownership_verification_accuracy": 80.0}}
-[train-eval] wrote redteam/hardening/results/better_full_epochs/scores_train.json (1 method(s))
