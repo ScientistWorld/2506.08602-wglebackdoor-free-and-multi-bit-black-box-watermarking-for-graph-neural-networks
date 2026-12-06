@@ -11,9 +11,9 @@
     "cora_transductive_ownership_fidelity": {
       "results": {
         "shortcut_heavy_watermark": {
-          "accuracy_drop": 2.7429244518279994,
           "hamming_similarity": 0.955,
-          "ownership_verification_accuracy": 100.0
+          "ownership_verification_accuracy": 100.0,
+          "prediction_change_rate": 9.50307503075031
         }
       }
     },

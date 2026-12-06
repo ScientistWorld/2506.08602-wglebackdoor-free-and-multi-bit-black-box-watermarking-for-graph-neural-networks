@@ -1,5 +1,6 @@
 {
  "better_prune_aware": {
+  "accuracy_drop": 0.9704408645629936,
   "failed": null,
   "independent": {
    "checks": 60,
@@ -72,47 +73,51 @@
     0.484375
    ]
   },
-  "mean_acc": 0.8388669800758362,
+  "mean_acc": 0.8388177180290222,
   "original_acc": 0.8485221266746521,
   "per_model": [
    {
     "acc": 0.8349753618240356,
+    "changed": 0.07881773399014778,
     "ft_acc": 0.9716748595237732,
     "ft_hms": 0.765625,
     "ft_verified": true,
     "hms": 0.9375,
     "model": 0,
-    "prune_acc": 0.8386699557304382,
+    "prune_acc": 0.8399014472961426,
     "prune_hms": 0.921875,
     "prune_verified": true,
     "verified": true
    },
    {
     "acc": 0.8509852290153503,
+    "changed": 0.05541871921182266,
     "ft_acc": 0.9741379022598267,
     "ft_hms": 0.921875,
     "ft_verified": true,
     "hms": 0.984375,
     "model": 1,
-    "prune_acc": 0.8472906351089478,
+    "prune_acc": 0.8460590839385986,
     "prune_hms": 0.984375,
     "prune_verified": true,
     "verified": true
    },
    {
     "acc": 0.8485221266746521,
+    "changed": 0.04926108374384237,
     "ft_acc": 0.9729064106941223,
     "ft_hms": 0.890625,
     "ft_verified": true,
     "hms": 0.96875,
     "model": 3,
-    "prune_acc": 0.8448275923728943,
+    "prune_acc": 0.8460590839385986,
     "prune_hms": 0.953125,
     "prune_verified": true,
     "verified": true
    },
    {
     "acc": 0.8349753618240356,
+    "changed": 0.07266009852216748,
     "hms": 0.953125,
     "model": 4,
     "prune_acc": 0.825123131275177,
@@ -122,6 +127,7 @@
    },
    {
     "acc": 0.8337438106536865,
+    "changed": 0.06280788177339902,
     "hms": 0.96875,
     "model": 6,
     "prune_acc": 0.8288177251815796,
@@ -131,75 +137,83 @@
    },
    {
     "acc": 0.8534482717514038,
+    "changed": 0.059113300492610835,
     "hms": 0.921875,
     "model": 8,
-    "prune_acc": 0.8399014472961426,
-    "prune_hms": 0.921875,
+    "prune_acc": 0.8411329984664917,
+    "prune_hms": 0.90625,
     "prune_verified": true,
     "verified": true
    },
    {
     "acc": 0.83620685338974,
+    "changed": 0.07019704433497537,
     "hms": 0.90625,
     "model": 9,
-    "prune_acc": 0.8349753618240356,
-    "prune_hms": 0.890625,
+    "prune_acc": 0.8337438106536865,
+    "prune_hms": 0.875,
     "prune_verified": true,
     "verified": true
    },
    {
     "acc": 0.8325123190879822,
+    "changed": 0.06403940886699508,
     "ft_acc": 0.9679802656173706,
     "ft_hms": 0.78125,
     "ft_verified": true,
     "hms": 0.984375,
     "model": 10,
-    "prune_acc": 0.8238916397094727,
+    "prune_acc": 0.8226600885391235,
     "prune_hms": 0.96875,
     "prune_verified": true,
     "verified": true
    },
    {
     "acc": 0.8399014472961426,
+    "changed": 0.0603448275862069,
     "hms": 0.96875,
     "model": 12,
-    "prune_acc": 0.8386699557304382,
+    "prune_acc": 0.8374384045600891,
     "prune_hms": 0.921875,
     "prune_verified": true,
     "verified": true
    },
    {
     "acc": 0.8349753618240356,
+    "changed": 0.0665024630541872,
     "hms": 1.0,
     "model": 13,
-    "prune_acc": 0.8325123190879822,
+    "prune_acc": 0.8300492763519287,
     "prune_hms": 0.984375,
     "prune_verified": true,
     "verified": true
    },
    {
     "acc": 0.8349753618240356,
+    "changed": 0.050492610837438424,
     "ft_acc": 0.9655172228813171,
     "ft_hms": 0.796875,
     "ft_verified": true,
     "hms": 0.984375,
     "model": 15,
-    "prune_acc": 0.8054187297821045,
+    "prune_acc": 0.8115763664245605,
     "prune_hms": 0.96875,
     "prune_verified": true,
     "verified": true
    },
    {
     "acc": 0.8411329984664917,
+    "changed": 0.05788177339901478,
     "hms": 1.0,
     "model": 16,
-    "prune_acc": 0.8165024518966675,
+    "prune_acc": 0.8177340030670166,
     "prune_hms": 0.96875,
     "prune_verified": true,
     "verified": true
    },
    {
     "acc": 0.8300492763519287,
+    "changed": 0.08004926108374384,
     "hms": 1.0,
     "model": 17,
     "prune_acc": 0.8054187297821045,
@@ -209,75 +223,83 @@
    },
    {
     "acc": 0.8411329984664917,
+    "changed": 0.0665024630541872,
     "hms": 0.96875,
     "model": 18,
-    "prune_acc": 0.8325123190879822,
+    "prune_acc": 0.8337438106536865,
     "prune_hms": 0.921875,
     "prune_verified": true,
     "verified": true
    },
    {
     "acc": 0.842364490032196,
+    "changed": 0.059113300492610835,
     "hms": 0.953125,
     "model": 24,
     "prune_acc": 0.8263546824455261,
-    "prune_hms": 0.90625,
+    "prune_hms": 0.921875,
     "prune_verified": true,
     "verified": true
    },
    {
     "acc": 0.8411329984664917,
+    "changed": 0.05788177339901478,
     "hms": 0.9375,
     "model": 25,
-    "prune_acc": 0.8460590839385986,
+    "prune_acc": 0.8435960412025452,
     "prune_hms": 0.921875,
     "prune_verified": true,
     "verified": true
    },
    {
     "acc": 0.8399014472961426,
+    "changed": 0.06773399014778325,
     "hms": 0.96875,
     "model": 26,
-    "prune_acc": 0.8288177251815796,
+    "prune_acc": 0.8275861740112305,
     "prune_hms": 0.921875,
     "prune_verified": true,
     "verified": true
    },
    {
     "acc": 0.83620685338974,
+    "changed": 0.06896551724137931,
     "ft_acc": 0.9692118167877197,
     "ft_hms": 0.796875,
     "ft_verified": true,
     "hms": 0.921875,
     "model": 28,
-    "prune_acc": 0.8165024518966675,
+    "prune_acc": 0.8177340030670166,
     "prune_hms": 0.9375,
     "prune_verified": true,
     "verified": true
    },
    {
     "acc": 0.8312807679176331,
+    "changed": 0.06527093596059114,
     "ft_acc": 0.964285671710968,
     "ft_hms": 0.859375,
     "ft_verified": true,
     "hms": 0.953125,
     "model": 29,
-    "prune_acc": 0.8325123190879822,
+    "prune_acc": 0.8300492763519287,
     "prune_hms": 0.953125,
     "prune_verified": true,
     "verified": true
    },
    {
     "acc": 0.8411329984664917,
+    "changed": 0.06403940886699508,
     "hms": 0.9375,
     "model": 38,
-    "prune_acc": 0.842364490032196,
+    "prune_acc": 0.8399014472961426,
     "prune_hms": 0.9375,
     "prune_verified": true,
     "verified": true
    },
    {
     "acc": 0.8337438106536865,
+    "changed": 0.0603448275862069,
     "ft_acc": 0.9556649923324585,
     "ft_hms": 0.90625,
     "ft_verified": true,
@@ -289,7 +311,8 @@
     "verified": true
    },
    {
-    "acc": 0.8238916397094727,
+    "acc": 0.8226600885391235,
+    "changed": 0.06527093596059114,
     "hms": 0.984375,
     "model": 41,
     "prune_acc": 0.7955664992332458,
@@ -299,33 +322,35 @@
    },
    {
     "acc": 0.8435960412025452,
+    "changed": 0.06157635467980296,
     "hms": 0.953125,
     "model": 42,
-    "prune_acc": 0.8263546824455261,
+    "prune_acc": 0.825123131275177,
     "prune_hms": 0.953125,
     "prune_verified": true,
     "verified": true
    },
    {
     "acc": 0.8435960412025452,
+    "changed": 0.06773399014778325,
     "hms": 0.984375,
     "model": 44,
-    "prune_acc": 0.8349753618240356,
+    "prune_acc": 0.8337438106536865,
     "prune_hms": 0.96875,
     "prune_verified": true,
     "verified": true
    },
    {
     "acc": 0.8472906351089478,
+    "changed": 0.06157635467980296,
     "hms": 0.890625,
     "model": 47,
-    "prune_acc": 0.8374384045600891,
+    "prune_acc": 0.8386699557304382,
     "prune_hms": 0.953125,
     "prune_verified": true,
     "verified": true
    }
   ],
-  "raw_accuracy_drop": 0.9655146598815945,
-  "seconds": 11.107907772064209
+  "seconds": 22.36286187171936
  }
 }

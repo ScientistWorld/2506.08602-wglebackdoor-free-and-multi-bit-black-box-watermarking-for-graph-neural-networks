@@ -11,9 +11,9 @@
     "cora_transductive_ownership_fidelity": {
       "results": {
         "ref_rerun": {
-          "accuracy_drop": 0.6896524429321316,
           "hamming_similarity": 0.961875,
-          "ownership_verification_accuracy": 100.0
+          "ownership_verification_accuracy": 100.0,
+          "prediction_change_rate": 6.0492610837438425
         }
       }
     },

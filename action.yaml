@@ -5,4 +5,4 @@ action: submit
 gpus: 1
 test: false
 milestone: core_claim
-notes: "Hardening check job: build fixed original GAT + evaluator reference data (independents, attacks), run WGLE reference + no-watermark baseline, score with train/hidden-test evaluators, CPU timing of the hidden test, then better/weaker variants and shortcut submissions through the hidden test, summary in redteam/hardening/summary.md."
+notes: "Hardening job 2: add original eval predictions to evaluator reference data, rerun WGLE reference + baseline from final code, official train/test scoring with prediction-change fidelity metric, rerun all variants and shortcuts (label leak, brute force, invalid submissions) through the hidden test."

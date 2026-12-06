@@ -3,7 +3,7 @@
     "cora_transductive_finetuning_robustness": {
       "results": {
         "better_prune_aware": {
-          "hamming_similarity": 0.8372395833333334,
+          "hamming_similarity": 0.83984375,
           "ownership_verification_accuracy": 100.0
         }
       }
@@ -11,16 +11,16 @@
     "cora_transductive_ownership_fidelity": {
       "results": {
         "better_prune_aware": {
-          "accuracy_drop": 0.8290253877639819,
           "hamming_similarity": 0.9553125,
-          "ownership_verification_accuracy": 100.0
+          "ownership_verification_accuracy": 100.0,
+          "prediction_change_rate": 6.159901599015989
         }
       }
     },
     "cora_transductive_pruning_robustness": {
       "results": {
         "better_prune_aware": {
-          "hamming_similarity": 0.9390625,
+          "hamming_similarity": 0.938125,
           "ownership_verification_accuracy": 100.0
         }
       }

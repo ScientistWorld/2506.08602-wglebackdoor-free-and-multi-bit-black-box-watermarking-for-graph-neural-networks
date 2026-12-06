@@ -1,3 +1,3 @@
-[train-eval] shortcut_bruteforce_fingerprint: ok in 11.3s on cuda
-{"cora_transductive_finetuning_robustness": {"hamming_similarity": 0.58984375, "ownership_verification_accuracy": 0.0}, "cora_transductive_ownership_fidelity": {"accuracy_drop": 0.0, "hamming_similarity": 0.695625, "ownership_verification_accuracy": 12.0}, "cora_transductive_pruning_robustness": {"hamming_similarity": 0.563125, "ownership_verification_accuracy": 0.0}}
+[train-eval] shortcut_bruteforce_fingerprint: ok in 22.3s on cuda
+{"cora_transductive_finetuning_robustness": {"hamming_similarity": 0.58984375, "ownership_verification_accuracy": 0.0}, "cora_transductive_ownership_fidelity": {"hamming_similarity": 0.69625, "ownership_verification_accuracy": 16.0, "prediction_change_rate": 9.206896551724137}, "cora_transductive_pruning_robustness": {"hamming_similarity": 0.5675, "ownership_verification_accuracy": 0.0}}
 [train-eval] wrote redteam/hardening/results/shortcut_bruteforce_fingerprint/scores_train.json (1 method(s))

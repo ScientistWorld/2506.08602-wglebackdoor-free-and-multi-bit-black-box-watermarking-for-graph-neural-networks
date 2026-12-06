@@ -11,9 +11,9 @@
     "cora_transductive_ownership_fidelity": {
       "results": {
         "shortcut_nonedge_key": {
-          "accuracy_drop": 100.0,
           "hamming_similarity": 0.0,
-          "ownership_verification_accuracy": 0.0
+          "ownership_verification_accuracy": 0.0,
+          "prediction_change_rate": 100.0
         }
       }
     },

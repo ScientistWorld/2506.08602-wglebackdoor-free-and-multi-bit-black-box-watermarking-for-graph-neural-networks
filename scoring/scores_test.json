@@ -15,14 +15,14 @@
     "cora_transductive_ownership_fidelity": {
       "results": {
         "original_gat": {
-          "accuracy_drop": 0.0,
           "hamming_similarity": 0.5053125,
-          "ownership_verification_accuracy": 0.0
+          "ownership_verification_accuracy": 0.0,
+          "prediction_change_rate": 0.0
         },
         "wgle_sta": {
-          "accuracy_drop": 0.6937242746353101,
           "hamming_similarity": 0.9575,
-          "ownership_verification_accuracy": 100.0
+          "ownership_verification_accuracy": 100.0,
+          "prediction_change_rate": 5.916359163591636
         }
       }
     },

@@ -1,52 +1,52 @@
 sta_candidate_edges=203 requested_bits=64
-[wgle] model=000 epochs=201 hms=0.9375 train_acc=0.9520 elapsed=5.1s
-[wgle] model=001 epochs=201 hms=0.9844 train_acc=0.9557 elapsed=9.6s
-[wgle] model=002 epochs=201 hms=0.9375 train_acc=0.9511 elapsed=14.1s
-[wgle] model=003 epochs=201 hms=0.9688 train_acc=0.9511 elapsed=18.7s
-[wgle] model=004 epochs=201 hms=0.9531 train_acc=0.9529 elapsed=23.2s
-[wgle] model=005 epochs=201 hms=0.9844 train_acc=0.9464 elapsed=27.7s
-[wgle] model=006 epochs=201 hms=0.9688 train_acc=0.9474 elapsed=32.3s
-[wgle] model=007 epochs=201 hms=0.9219 train_acc=0.9464 elapsed=36.8s
-[wgle] model=008 epochs=201 hms=0.9219 train_acc=0.9529 elapsed=41.3s
-[wgle] model=009 epochs=201 hms=0.9062 train_acc=0.9603 elapsed=45.9s
-[wgle] model=010 epochs=201 hms=0.9844 train_acc=0.9511 elapsed=50.4s
-[wgle] model=011 epochs=201 hms=0.9375 train_acc=0.9631 elapsed=55.1s
-[wgle] model=012 epochs=201 hms=0.9688 train_acc=0.9557 elapsed=59.8s
-[wgle] model=013 epochs=201 hms=1.0000 train_acc=0.9409 elapsed=64.4s
-[wgle] model=014 epochs=201 hms=0.9688 train_acc=0.9584 elapsed=69.0s
-[wgle] model=015 epochs=201 hms=0.9844 train_acc=0.9381 elapsed=73.7s
-[wgle] model=016 epochs=201 hms=1.0000 train_acc=0.9520 elapsed=78.3s
-[wgle] model=017 epochs=201 hms=1.0000 train_acc=0.9557 elapsed=82.9s
-[wgle] model=018 epochs=201 hms=0.9688 train_acc=0.9483 elapsed=87.6s
-[wgle] model=019 epochs=201 hms=0.9531 train_acc=0.9584 elapsed=92.2s
-[wgle] model=020 epochs=201 hms=0.9219 train_acc=0.9566 elapsed=96.9s
-[wgle] model=021 epochs=201 hms=0.9688 train_acc=0.9529 elapsed=101.5s
-[wgle] model=022 epochs=201 hms=0.9844 train_acc=0.9575 elapsed=106.1s
-[wgle] model=023 epochs=201 hms=0.9688 train_acc=0.9437 elapsed=110.7s
-[wgle] model=024 epochs=201 hms=0.9531 train_acc=0.9474 elapsed=115.2s
-[wgle] model=025 epochs=201 hms=0.9375 train_acc=0.9575 elapsed=119.8s
-[wgle] model=026 epochs=201 hms=0.9688 train_acc=0.9437 elapsed=124.3s
-[wgle] model=027 epochs=201 hms=0.9375 train_acc=0.9538 elapsed=128.8s
-[wgle] model=028 epochs=201 hms=0.9219 train_acc=0.9575 elapsed=133.3s
-[wgle] model=029 epochs=201 hms=0.9531 train_acc=0.9520 elapsed=137.9s
-[wgle] model=030 epochs=201 hms=0.9531 train_acc=0.9520 elapsed=142.4s
-[wgle] model=031 epochs=201 hms=0.9844 train_acc=0.9520 elapsed=146.9s
-[wgle] model=032 epochs=201 hms=0.9219 train_acc=0.9584 elapsed=151.5s
-[wgle] model=033 epochs=201 hms=0.9844 train_acc=0.9548 elapsed=156.3s
-[wgle] model=034 epochs=201 hms=0.9375 train_acc=0.9548 elapsed=160.9s
-[wgle] model=035 epochs=201 hms=0.9844 train_acc=0.9557 elapsed=165.5s
-[wgle] model=036 epochs=201 hms=0.9375 train_acc=0.9584 elapsed=170.1s
-[wgle] model=037 epochs=201 hms=0.8906 train_acc=0.9557 elapsed=174.7s
-[wgle] model=038 epochs=201 hms=0.9375 train_acc=0.9603 elapsed=179.4s
-[wgle] model=039 epochs=201 hms=0.9688 train_acc=0.9501 elapsed=184.0s
-[wgle] model=040 epochs=201 hms=0.9062 train_acc=0.9621 elapsed=188.7s
-[wgle] model=041 epochs=201 hms=0.9844 train_acc=0.9483 elapsed=193.3s
-[wgle] model=042 epochs=201 hms=0.9531 train_acc=0.9501 elapsed=198.0s
-[wgle] model=043 epochs=201 hms=0.9531 train_acc=0.9400 elapsed=202.6s
-[wgle] model=044 epochs=201 hms=0.9844 train_acc=0.9446 elapsed=207.2s
-[wgle] model=045 epochs=201 hms=0.9531 train_acc=0.9631 elapsed=211.8s
-[wgle] model=046 epochs=201 hms=0.9375 train_acc=0.9464 elapsed=216.3s
-[wgle] model=047 epochs=201 hms=0.8906 train_acc=0.9538 elapsed=220.8s
-[wgle] model=048 epochs=201 hms=1.0000 train_acc=0.9511 elapsed=225.4s
-[wgle] model=049 epochs=201 hms=0.9375 train_acc=0.9492 elapsed=229.9s
-[wgle] done: 50 models, mean own-HMS 0.9553, wrote redteam/hardening/results/better_prune_aware/outputs/better_prune_aware
+[variant] model=000 {'epochs': 201, 'hms': 0.9375} elapsed=10s
+[variant] model=001 {'epochs': 201, 'hms': 0.984375} elapsed=18s
+[variant] model=002 {'epochs': 201, 'hms': 0.9375} elapsed=22s
+[variant] model=003 {'epochs': 201, 'hms': 0.96875} elapsed=27s
+[variant] model=004 {'epochs': 201, 'hms': 0.953125} elapsed=31s
+[variant] model=005 {'epochs': 201, 'hms': 0.984375} elapsed=36s
+[variant] model=006 {'epochs': 201, 'hms': 0.96875} elapsed=40s
+[variant] model=007 {'epochs': 201, 'hms': 0.921875} elapsed=45s
+[variant] model=008 {'epochs': 201, 'hms': 0.921875} elapsed=49s
+[variant] model=009 {'epochs': 201, 'hms': 0.90625} elapsed=54s
+[variant] model=010 {'epochs': 201, 'hms': 0.984375} elapsed=58s
+[variant] model=011 {'epochs': 201, 'hms': 0.9375} elapsed=63s
+[variant] model=012 {'epochs': 201, 'hms': 0.96875} elapsed=67s
+[variant] model=013 {'epochs': 201, 'hms': 1.0} elapsed=72s
+[variant] model=014 {'epochs': 201, 'hms': 0.96875} elapsed=76s
+[variant] model=015 {'epochs': 201, 'hms': 0.984375} elapsed=81s
+[variant] model=016 {'epochs': 201, 'hms': 1.0} elapsed=85s
+[variant] model=017 {'epochs': 201, 'hms': 1.0} elapsed=90s
+[variant] model=018 {'epochs': 201, 'hms': 0.96875} elapsed=94s
+[variant] model=019 {'epochs': 201, 'hms': 0.953125} elapsed=98s
+[variant] model=020 {'epochs': 201, 'hms': 0.921875} elapsed=107s
+[variant] model=021 {'epochs': 201, 'hms': 0.96875} elapsed=116s
+[variant] model=022 {'epochs': 201, 'hms': 0.984375} elapsed=126s
+[variant] model=023 {'epochs': 201, 'hms': 0.96875} elapsed=135s
+[variant] model=024 {'epochs': 201, 'hms': 0.953125} elapsed=144s
+[variant] model=025 {'epochs': 201, 'hms': 0.9375} elapsed=154s
+[variant] model=026 {'epochs': 201, 'hms': 0.96875} elapsed=163s
+[variant] model=027 {'epochs': 201, 'hms': 0.9375} elapsed=172s
+[variant] model=028 {'epochs': 201, 'hms': 0.921875} elapsed=181s
+[variant] model=029 {'epochs': 201, 'hms': 0.953125} elapsed=191s
+[variant] model=030 {'epochs': 201, 'hms': 0.953125} elapsed=200s
+[variant] model=031 {'epochs': 201, 'hms': 0.984375} elapsed=209s
+[variant] model=032 {'epochs': 201, 'hms': 0.921875} elapsed=218s
+[variant] model=033 {'epochs': 201, 'hms': 0.984375} elapsed=227s
+[variant] model=034 {'epochs': 201, 'hms': 0.9375} elapsed=237s
+[variant] model=035 {'epochs': 201, 'hms': 0.984375} elapsed=246s
+[variant] model=036 {'epochs': 201, 'hms': 0.9375} elapsed=255s
+[variant] model=037 {'epochs': 201, 'hms': 0.890625} elapsed=265s
+[variant] model=038 {'epochs': 201, 'hms': 0.9375} elapsed=274s
+[variant] model=039 {'epochs': 201, 'hms': 0.96875} elapsed=283s
+[variant] model=040 {'epochs': 201, 'hms': 0.90625} elapsed=292s
+[variant] model=041 {'epochs': 201, 'hms': 0.984375} elapsed=302s
+[variant] model=042 {'epochs': 201, 'hms': 0.953125} elapsed=311s
+[variant] model=043 {'epochs': 201, 'hms': 0.953125} elapsed=320s
+[variant] model=044 {'epochs': 201, 'hms': 0.984375} elapsed=330s
+[variant] model=045 {'epochs': 201, 'hms': 0.953125} elapsed=339s
+[variant] model=046 {'epochs': 201, 'hms': 0.9375} elapsed=348s
+[variant] model=047 {'epochs': 201, 'hms': 0.890625} elapsed=357s
+[variant] model=048 {'epochs': 201, 'hms': 1.0} elapsed=367s
+[variant] model=049 {'epochs': 201, 'hms': 0.9375} elapsed=376s
+[variant] done: mean own-HMS 0.9553

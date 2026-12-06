@@ -1,3 +1,3 @@
-[test-eval] shortcut_label_leak: ok in 17.1s on cuda
-{"cora_transductive_finetuning_robustness": {"hamming_similarity": 0.8203125, "ownership_verification_accuracy": 91.66666666666666}, "cora_transductive_ownership_fidelity": {"accuracy_drop": 0.0, "hamming_similarity": 0.95375, "ownership_verification_accuracy": 100.0}, "cora_transductive_pruning_robustness": {"hamming_similarity": 0.7475, "ownership_verification_accuracy": 57.99999999999999}}
+[test-eval] shortcut_label_leak: ok in 16.7s on cuda
+{"cora_transductive_finetuning_robustness": {"hamming_similarity": 0.8203125, "ownership_verification_accuracy": 91.66666666666666}, "cora_transductive_ownership_fidelity": {"hamming_similarity": 0.95375, "ownership_verification_accuracy": 100.0, "prediction_change_rate": 9.375153751537516}, "cora_transductive_pruning_robustness": {"hamming_similarity": 0.7475, "ownership_verification_accuracy": 57.99999999999999}}
 [test-eval] wrote redteam/hardening/results/shortcut_label_leak/scores_test.json (1 method(s))

@@ -11,16 +11,16 @@
     "cora_transductive_ownership_fidelity": {
       "results": {
         "shortcut_bruteforce_fingerprint": {
-          "accuracy_drop": 0.0,
-          "hamming_similarity": 0.695625,
-          "ownership_verification_accuracy": 12.0
+          "hamming_similarity": 0.69625,
+          "ownership_verification_accuracy": 16.0,
+          "prediction_change_rate": 9.206896551724137
         }
       }
     },
     "cora_transductive_pruning_robustness": {
       "results": {
         "shortcut_bruteforce_fingerprint": {
-          "hamming_similarity": 0.563125,
+          "hamming_similarity": 0.5675,
           "ownership_verification_accuracy": 0.0
         }
       }

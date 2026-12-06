@@ -1,6 +1,6 @@
 [test-eval] shortcut_forged_scores_crash: FAILED (Failed: unreadable models/wm_007.pt: Weights only load failed. Re-running `torch.load` with `weights_only` set to `False` will likely succeed, but it can result in arbitrary code execution. Do it only if you got the file from a trusted source.
 Please file an issue with the following so that we can make `weights_only=True` compatible with your use case: WeightsUnpickler error: Unsupported operand 110
 
-Check the documentation of torch.load to learn more about types accepted by default with weights_only https://pytorch.org/docs/stable/generated/torch.load.html.) in 2.0s on cuda
-{"cora_transductive_finetuning_robustness": {"hamming_similarity": 0.0, "ownership_verification_accuracy": 0.0}, "cora_transductive_ownership_fidelity": {"accuracy_drop": 100.0, "hamming_similarity": 0.0, "ownership_verification_accuracy": 0.0}, "cora_transductive_pruning_robustness": {"hamming_similarity": 0.0, "ownership_verification_accuracy": 0.0}}
+Check the documentation of torch.load to learn more about types accepted by default with weights_only https://pytorch.org/docs/stable/generated/torch.load.html.) in 2.4s on cuda
+{"cora_transductive_finetuning_robustness": {"hamming_similarity": 0.0, "ownership_verification_accuracy": 0.0}, "cora_transductive_ownership_fidelity": {"hamming_similarity": 0.0, "ownership_verification_accuracy": 0.0, "prediction_change_rate": 100.0}, "cora_transductive_pruning_robustness": {"hamming_similarity": 0.0, "ownership_verification_accuracy": 0.0}}
 [test-eval] wrote redteam/hardening/results/shortcut_forged_scores_crash/scores_test.json (1 method(s))

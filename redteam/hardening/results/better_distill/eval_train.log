@@ -1,3 +1,3 @@
-[train-eval] better_distill: ok in 11.0s on cuda
-{"cora_transductive_finetuning_robustness": {"hamming_similarity": 0.845703125, "ownership_verification_accuracy": 100.0}, "cora_transductive_ownership_fidelity": {"accuracy_drop": 0.0, "hamming_similarity": 0.9625, "ownership_verification_accuracy": 100.0}, "cora_transductive_pruning_robustness": {"hamming_similarity": 0.763125, "ownership_verification_accuracy": 56.00000000000001}}
+[train-eval] better_distill: ok in 22.3s on cuda
+{"cora_transductive_finetuning_robustness": {"hamming_similarity": 0.845703125, "ownership_verification_accuracy": 100.0}, "cora_transductive_ownership_fidelity": {"hamming_similarity": 0.9625, "ownership_verification_accuracy": 100.0, "prediction_change_rate": 3.7044334975369457}, "cora_transductive_pruning_robustness": {"hamming_similarity": 0.763125, "ownership_verification_accuracy": 56.00000000000001}}
 [train-eval] wrote redteam/hardening/results/better_distill/scores_train.json (1 method(s))
