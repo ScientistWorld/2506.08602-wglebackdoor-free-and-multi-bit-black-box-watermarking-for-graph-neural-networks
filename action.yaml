@@ -1,8 +1,6 @@
 # Once you set action to 'submit' or 'done', STOP immediately.
 # Do NOT sleep, poll, or wait for jobs. The system reads this file
 # only after your turn ends.
-action: submit
-gpus: 1
-test: false
+action: done
 milestone: core_claim
-notes: "Hardening job 2: add original eval predictions to evaluator reference data, rerun WGLE reference + baseline from final code, official train/test scoring with prediction-change fidelity metric, rerun all variants and shortcuts (label leak, brute force, invalid submissions) through the hidden test."
+notes: "Hardened: weights-only submission (shared key + 50 fixed-architecture GATs) scored from evaluator-owned references; paper settings restored (ref HMS 0.9575, OVA 100%); fine-tune/prune robustness scored; failure gates; fidelity ranked by prediction change. Better variants beat ref beyond paired noise (best +1.09); all major shortcuts incl. label leak (-0.82) and brute force (-3.66) score below it. See HARDENING.md."

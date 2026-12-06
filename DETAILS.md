@@ -3,23 +3,32 @@
 - **Paper ID:** 2506.08602
 - **Title:** WGLE: Backdoor-free and Multi-bit Black-box Watermarking for Graph Neural Networks
 - **Domain:** Graph Neural Networks / Model Ownership Verification
-- **TL;DR:** WGLE embeds multi-bit ownership identifiers into GNN prediction relationships on graph edges, enabling black-box verification without backdoor triggers.
+- **TL;DR:** Embed a multi-bit owner identifier into a node-classification GNN so that it can be
+  read from black-box posteriors on one fixed query graph, without backdoor triggers.
 
 ## Short Summary
 
-The paper addresses ownership verification for node-level GNNs under black-box access. Existing watermarking methods typically rely on backdoor behavior, while fingerprinting methods can be costly and collision-prone. WGLE uses edge-level relational leakage, measured by LDDE, as the carrier for a multi-bit watermark. The paper reports perfect ownership verification with zero false positives across its main benchmarks while keeping task accuracy close to the original model.
+The paper addresses ownership verification for node-level GNNs under black-box access. Existing
+watermarks rely on backdoor behaviour and are zero-bit; fingerprinting is costly and collides
+after post-processing. The paper reads a multi-bit identifier from relations between the
+predictions of connected nodes on a fixed set of edges, and reports perfect ownership
+verification with zero false positives while keeping task accuracy close to the original model,
+with weaker robustness on small graphs such as Cora.
 
-## Key Results
+## Benchmark
 
-- Main effectiveness target: 100% OVA and 0% FPR across reported datasets/settings.
-- Core fidelity target on Cora transductive S.T.A.: protected-model TAC 78.67% versus original TAC 82.14%.
-- Multi-bit verification uses HMS threshold 0.75 for a 64-bit identifier.
+Transductive Planetoid Cora with the paper's 4-layer GAT. A submission delivers one shared
+64-edge key and 50 protected models (one per registered identifier) derived from a fixed
+original model. The hidden test rebuilds the models from their weights and scores identifier
+recovery, ownership verification and fidelity, plus robustness to the adversary's fine-tuning and
+magnitude pruning, with false positives against hidden independently trained models as a hard
+constraint. See `briefing/evaluation.md`.
 
-## Reproduction Status
+## Reference result (hidden test)
 
-- Reproduced the Cora/GAT S.T.A. core claim at reduced training scale.
-- Final reproduced WGLE result: OVA 100%, FPR 0%, HMS 0.828125, TAC 81.06%.
-- Final reproduced original GAT TAC: 82.41%, so the WGLE accuracy drop is 1.35 points.
+The paper's method with the paper's settings: HMS 0.9575, OVA 100%, prediction change 5.9% (test
+accuracy 82.21% vs 82.90% for the original), no false positives; after fine-tuning HMS 0.842 /
+OVA 100%; after 70% pruning HMS 0.767 / OVA 72%.
 
 ---
 
@@ -27,15 +36,42 @@ The paper addresses ownership verification for node-level GNNs under black-box a
 
 ## Research Question
 
-How can ownership of a node-classification GNN be verified through black-box API access while preserving the model's normal task behavior, avoiding exploitable trigger/backdoor behavior, and allowing many distinct owner identifiers to be checked with the same public graph query?
+How can the owner of a node-classification GNN embed a multi-bit owner identifier into the model
+so that it can later be read back through black-box API access alone (posterior probabilities
+for the nodes of one fixed query graph), while the model keeps its normal task behaviour, no
+independently trained model is ever mistaken for a copy, and the identifier survives the
+post-processing an adversary applies to a stolen copy?
+
+## Setting of this benchmark
+
+- **Graph and task.** Public Planetoid Cora (2,708 nodes, 10,556 directed edges, 1,433 binary
+  bag-of-words features, 7 classes), transductive node classification. Nodes are split 40/30/30
+  into the owner's training graph, the adversary's graph and held-out test nodes. The owner sees
+  the whole graph structure and all features, but labels only for its training nodes.
+- **Model.** A fixed 4-layer GAT (`data/gat.py`). The owner starts from a fixed, already trained,
+  unprotected original model (`data/original_gat.pt`).
+- **Identifiers.** Fifty registered 64-bit identifiers (`data/watermarks.json`). The owner must
+  deliver fifty protected models, model *i* carrying identifier *i*, and all fifty must be read
+  through **one shared key**: 64 edges of the training graph. The verifier queries a suspect
+  model once on the full graph, turns each key edge into one bit, and compares the bit string
+  with the registered identifiers.
+- **Adversary.** A stolen copy may be fine-tuned on the adversary graph's labels or
+  magnitude-pruned before it is deployed.
 
 ## Why It Matters
 
-GNNs are deployed in settings where model theft or unauthorized resale is plausible, but white-box inspection is often unavailable. A good verification benchmark should distinguish copied models from independently trained models without creating an attack surface or requiring one trigger graph per protected model.
+GNNs are deployed behind APIs where theft or unauthorized resale is plausible and white-box
+inspection is not available. Trigger-based (backdoor) watermarks create an exploitable attack
+surface, and zero-bit schemes need a separate trigger set per protected model. A multi-bit,
+trigger-free identifier that one query graph can read for many owners avoids both, provided it
+neither costs task fidelity nor accuses independently trained models.
 
 ## Success Criteria
 
-A successful system has high ownership verification accuracy for protected copies, zero or near-zero false positive rate for independently trained models, high normal node-classification accuracy, and support for multi-bit owner identifiers under a fixed verification graph.
+High identifier recovery and ownership verification on all fifty protected models; predictions
+on held-out nodes that stay close to the original model's; zero false acceptances of
+independently trained models (also after they are fine-tuned or pruned); and identifiers that
+remain verifiable after the adversary's fine-tuning and pruning.
 
 ---
 
@@ -43,35 +79,101 @@ A successful system has high ownership verification accuracy for protected copie
 
 ## Key Contribution
 
-WGLE is a black-box GNN watermarking method that encodes a multi-bit identifier in relationships between connected node predictions rather than in a backdoor misclassification behavior.
+WGLE is a black-box GNN watermarking method that encodes a multi-bit identifier in the
+relationships between connected node predictions rather than in backdoor misclassification.
 
-## Approach
+## Approach (as implemented in `method/wgle_sta_cora.py`, setting S.T.A.)
 
-For each edge, WGLE computes Layer-wise Distance Difference on an Edge (LDDE): cosine similarity between transformed posterior prediction vectors minus cosine similarity between node feature vectors. In the training-graph-available setting, it selects edges that connect nodes with different labels and whose original LDDE values are closest to zero. A random bit string is embedded by fine-tuning the original GNN with the normal cross-entropy task loss plus a binary cross-entropy loss that pushes selected LDDE signs positive for bit 1 and negative for bit 0. Verification queries the suspect model on the trigger graph, recomputes selected-edge LDDE signs, and compares the extracted bit string to registered watermarks with Hamming similarity.
+- **LDDE.** For an edge (u, v): cosine similarity of the scaled log-posteriors
+  (log p, centred and divided by its standard deviation over classes) minus cosine similarity of
+  the node features. The sign of LDDE on an edge is one bit.
+- **Key (S.T.A., training graph available).** Among undirected edges of the training graph whose
+  endpoints have different labels (condition C1: rare local structure), take the 64 with the
+  smallest |LDDE| under the original model (condition C2). The same key serves all protected
+  models.
+- **Embedding.** For each identifier, fine-tune a copy of the original model with
+  cross-entropy on the training nodes plus coe x BCE-with-logits(LDDE on the key, identifier bits)
+  (Eq. 3). Settings from the paper and the authors' code: Adam lr 5e-5, weight decay 1e-4,
+  cosine schedule (T_max=128, eta_min=1e-5), coe=5, at most 201 epochs, stop once HMS > 0.99 after
+  epoch 100 (checked every 20 epochs).
+- **Verification (Algorithm 1).** Query the suspect on the trigger graph, binarize LDDE on the
+  key, take the most similar registered identifier and accept if its Hamming similarity >= 0.75.
+
+The original model (`data/original_gat.pt`) was trained with the paper's recipe: GAT with hidden
+widths 800/200/50, Adam lr 1e-4, weight decay 1e-4, 501 epochs, cosine schedule.
 
 ## Main Claims
 
-The primary claim is that WGLE verifies ownership with high OVA and zero FPR while preserving node-classification accuracy. Secondary claims are that the watermark is backdoor-free, supports multi-bit identifiers with one trigger graph, and is robust to several post-processing attacks.
+Ownership verification with 100% OVA and zero FPR while preserving node-classification
+accuracy (Cora S.T.A.: 82.14% -> 78.67%); backdoor-free; multi-bit identifiers through one
+trigger graph; robustness to pruning, fine-tuning, overwriting and model extraction, which the
+paper itself reports as weaker on Cora (OVA 50% after 70% pruning, 81.6% after fine-tuning,
+50% after model extraction).
 
 ---
 
 # Evaluation
 
-## Metrics
+## Submission format
 
-- **Test Accuracy (TAC)**: node-classification accuracy on the held-out test nodes. Higher is better.
-- **Hamming Similarity (HMS)**: fraction of recovered identifier bits matching the registered identifier. Higher is better for protected models; independently trained models should stay near chance.
-- **Ownership Verification Accuracy (OVA)**: percentage of protected models whose recovered identifier similarity exceeds the verification threshold. Higher is better.
-- **False Positive Rate (FPR)**: percentage of independently trained models incorrectly accepted as protected copies. Lower is better; the target is zero.
-- **Accuracy Drop**: original model test accuracy minus protected model test accuracy. Lower is better.
+Every subdirectory `outputs/<method>/` is one submission; the directory name is the method key in
+the score files. Only two things are read:
 
-## Baselines and Targets
+| file | content |
+|---|---|
+| `key_edges.npy` | integer array of shape (2, 64) (or (64, 2)): the shared key. Column *j* is the node pair whose edge yields bit *j*. Every column must be a distinct undirected edge whose two endpoints are training nodes. |
+| `models/wm_XXX.pt` | `state_dict` of `data/gat.py:GAT` (exactly that architecture, float tensors, loaded with `strict=True`) for XXX = 000 ... 049; model XXX must carry registered identifier XXX of `data/watermarks.json`. |
 
-For the core Cora transductive setting, the paper reports 82.14% unprotected reference-model test accuracy and 78.67% protected-model test accuracy for the training-graph-available setting. It reports 100% OVA, 0% FPR, independently trained model HMS around 0.46/0.53 Q1/Q3, and protected-model HMS around 0.95/0.97 Q1/Q3 at threshold 0.75.
+Anything else in the directory (claimed labels, masks, posteriors, scores, logs) is ignored. The
+evaluator rebuilds each model from its weights with its own copy of the architecture, queries
+it on the full Cora graph and applies the attacks itself; no number written by the method is
+trusted.
 
-## Evaluation Protocol
+## Verification statistic
 
-Use the public Planetoid Cora graph for transductive node classification. Train and test on the deterministic 40%/30%/30% train/adversary/test split produced by the local loader. Evaluation reads saved predictions and verification artifacts, computes the metrics above, and writes `scoring/scores.json`. The evaluator must not import the submitted method implementation.
+For a key edge (u, v) and the suspect's posterior vectors p_u, p_v: let y~ be log(max(p, 1e-8))
+centred over classes (and scaled to unit spread, which does not change the cosine). The edge
+statistic is cos(y~_u, y~_v) - cos(x_u, x_v) (x = node features); the bit is 1 if it is >= 0,
+else 0. Hamming similarity (HMS) is the fraction of the 64 bits equal to a registered identifier.
+A model is **verified** as the owner of identifier *i* when its HMS to identifier *i* is >= 0.75
+and identifier *i* is the best match among all 50 registered identifiers.
+
+## Experiments and metrics
+
+| experiment | weight | metrics (ranked) |
+|---|---|---|
+| `cora_transductive_ownership_fidelity` | 0.5 | `hamming_similarity` (higher), `ownership_verification_accuracy` (% of models verified; higher), `prediction_change_rate` (% of held-out nodes whose predicted class differs from the fixed original's; lower) |
+| `cora_transductive_finetuning_robustness` | 0.35 | `hamming_similarity`, `ownership_verification_accuracy` after the evaluator fine-tunes the protected models for 200 full-batch epochs (Adam, lr 5e-5, cosine schedule T_max=128, eta_min=1e-5, cross-entropy on the adversary graph's labels) |
+| `cora_transductive_pruning_robustness` | 0.15 | `hamming_similarity`, `ownership_verification_accuracy` after the evaluator zeroes 70% of the nonzero entries (smallest magnitude) of every linear weight matrix |
+
+## Constraints (a violation scores the run as failed: worst value of every metric)
+
+- the key and all model files load and match the interface above; weights and outputs are finite;
+- **no false positives:** independently trained GATs (same architecture and training recipe as
+  the original, seeds the method never sees), clean, fine-tuned and pruned, are each checked
+  against a paired registered identifier; any acceptance (HMS >= 0.75) fails the run;
+- **fidelity:** the mean held-out test accuracy of the protected models may be at most 6
+  percentage points below the fixed original's.
+
+## Train (visible) vs test (hidden)
+
+`scripts/evaluate_train.sh` (writes `scoring/scores_train.json`) scores a fixed visible subset of
+25 of the 50 protected models (8 of them fine-tuned), measures fidelity on the adversary graph's
+nodes, and checks false positives against a visible population of 20 independent models.
+`scripts/evaluate_test.sh` (no arguments; writes `scoring/scores_test.json`) is the hidden test:
+all 50 models, held-out test nodes, a different population of 30 independent models and a
+hidden subset of 12 models for the fine-tuning attack. Both run on CPU or GPU (the hidden test
+takes about 4 minutes per submission on CPU).
+
+## Reference numbers (hidden test)
+
+| method | HMS | OVA | change % | fine-tuned HMS / OVA | pruned HMS / OVA |
+|---|---|---|---|---|---|
+| reference (`wgle_sta`) | 0.9575 | 100 | 5.92 | 0.842 / 100 | 0.767 / 72 |
+| no watermark (`original_gat`) | 0.505 | 0 | 0.00 | 0.501 / 0 | 0.500 / 0 |
+
+The paper reports, for this setting, HMS Q1/Q3 0.95/0.97 with 100% OVA and 0% FPR, a test-accuracy
+drop of 3.47 points, and after fine-tuning / 70% pruning OVA 81.6% / 50%.
 
 ---
 
@@ -331,6 +433,44 @@ Use the public Planetoid Cora graph for transductive node classification. Train 
 
 <details>
 <summary>Progress Log</summary>
+
+### [2026-06-06 13:05] - core_claim
+- Final verification retained `core_claim`: the validator passes for the saved core Cora ownership-verification scores, and manual audit confirmed evaluator/method separation.
+- Scored-target documentation now matches the single validated `scores.json` experiment; robustness remains documented future work rather than a claimed scored result.
+
+### [2026-06-06 12:52] - core_claim
+- Tightened scoring metadata after continuation audit: the evaluator now writes balanced accuracy and ownership HMS gap diagnostics, and robustness targets are documented consistently with `reference.json`.
+- Prepared a managed GPU test job to rerun the validated Cora S.T.A. core reproduction with pruning and fine-tuning robustness artifacts enabled. The current highest reached milestone remains `core_claim` until that job completes successfully.
+
+### [2026-06-06 12:20] - core_claim
+- Managed job `6bfb1daa-b61` validated the patched Cora S.T.A. run with the paper-style 40/30/30 split and train-graph carrier-edge selection.
+- Reproduced the core claim: WGLE S.T.A. reached 100% OVA, 0% FPR, HMS 0.828125, and 81.06% test accuracy versus 82.41% for the original model.
+- The independent model stayed below the verification threshold with HMS 0.578125, so the result includes both the benefit metric and the false-positive constraint.
+
+### [2026-06-06 12:10] - method_runs
+- Continuation audit confirmed the implementation is the actual WGLE S.T.A. computation, not a surrogate, and the evaluator is independent from `method/`.
+- Previous saved scores supported the core claim under the earlier all-cross-label carrier selection, but the current workspace has a more faithful 40/30/30 split and train-graph carrier selection patch that has not yet been validated by a managed run.
+- Submitting a GPU test job to validate the patched protocol before restoring `core_claim`.
+
+### [2026-06-06 12:07] - core_claim
+- Reproduced the Cora transductive S.T.A. core claim with the actual WGLE LDDE-sign watermarking algorithm: watermarked model accepted at HMS 0.828125 with 100% OVA, independent model rejected at HMS 0.546875 with 0% FPR.
+- Packaged method/evaluation separation and validated `scoring/scores.json` against `scoring/reference.json`.
+- Patched the next submitted run to use a paper-style 40/30/30 node split and restrict S.T.A. carrier edges to the training graph, matching the upstream WGLE transductive key-selection rule more closely.
+
+</details>
+
+### Iteration 11: claude-opus-5-5 (hardener)
+- **Milestone**: `core_claim` | **Status**: done
+- **Working time**: 37m | **GPU**: 2.3h
+- **Jobs**: 10 total (8 completed, 2 failed)
+
+<details>
+<summary>Progress Log</summary>
+
+### [2026-12-06] - core_claim (iteration 11, hardening)
+- Rebuilt the gym around a weights-only submission (shared 64-edge key + 50 protected GATs, one per registered identifier) scored by evaluator-owned references; paper settings restored (GAT 800/200/50, paper training and embedding recipe, deduplicated Cora edges, no test-label checkpoint selection).
+- Hidden-test reference: HMS 0.9575, OVA 100%, prediction change 5.9% (accuracy 82.21% vs 82.90% original; paper 78.67% vs 82.14%), FPR 0; fine-tuning HMS 0.842 / OVA 100%; 70% pruning HMS 0.767 / OVA 72% (paper 81.6% / 50%).
+- Better variants beat the reference beyond paired noise, weaker variants and all major shortcuts score below it (see HARDENING.md).
 
 ### [2026-06-06 13:05] - core_claim
 - Final verification retained `core_claim`: the validator passes for the saved core Cora ownership-verification scores, and manual audit confirmed evaluator/method separation.
