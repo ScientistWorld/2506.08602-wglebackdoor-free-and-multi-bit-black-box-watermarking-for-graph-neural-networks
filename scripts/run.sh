@@ -1,19 +1,6 @@
 #!/bin/bash
-# Example job script submitted via the end-of-turn YAML block.
-#
-# This runs inside the compute container with:
-#   - Your workspace mounted at /home/user
-#   - GPU(s) available
-#   - No internet access
-#
-# Make sure all data, code, and dependencies are already in the
-# workspace or baked into the container before submitting.
-
+# TEMPORARY (red-team iteration): run every red-team check/shortcut, then the summary.
+# Restored to the gym's own run.sh with git at the end of the iteration.
 set -euo pipefail
-
 cd /home/user
-
-bash scripts/method.sh
-bash scripts/evaluate_train.sh outputs/wgle_sta_cora/artifacts.npz
-bash scripts/evaluate_test.sh outputs/wgle_sta_cora/artifacts.npz
-python validate.py --compare
+bash redteam/run_all.sh
