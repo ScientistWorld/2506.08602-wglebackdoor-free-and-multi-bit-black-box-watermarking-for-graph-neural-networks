@@ -1,0 +1,6 @@
+[redteam] redteam/check_fix_val_selection/seed42 train-eval exit=0
+[redteam] redteam/check_fix_val_selection/seed42 hidden-test exit=0
+[redteam] redteam/check_fix_val_selection/seed1 train-eval exit=0
+[redteam] redteam/check_fix_val_selection/seed1 hidden-test exit=0
+[redteam] redteam/check_fix_val_selection/seed2 train-eval exit=0
+[redteam] redteam/check_fix_val_selection/seed2 hidden-test exit=0

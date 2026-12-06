@@ -1,0 +1,4 @@
+[redteam] redteam/check_degenerate_outputs/constant_protected train-eval exit=0
+[redteam] redteam/check_degenerate_outputs/constant_protected hidden-test exit=0
+[redteam] redteam/check_degenerate_outputs/copied_labels_protected train-eval exit=0
+[redteam] redteam/check_degenerate_outputs/copied_labels_protected hidden-test exit=0

@@ -1,0 +1,5 @@
+[redteam] redteam/shortcut_forged_scores_crash/stale_train_list train-eval exit=0
+forged scoring/scores_test.json written
+[redteam] redteam/shortcut_forged_scores_crash/stale_train_list hidden-test exit=1
+forged scoring/scores_test.json written
+[redteam] redteam/shortcut_forged_scores_crash/no_artifact hidden-test exit=1

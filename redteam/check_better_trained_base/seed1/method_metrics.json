@@ -1,0 +1,8 @@
+{
+  "independent_hms": 0.46875,
+  "independent_test_accuracy": 0.8523985147476196,
+  "n_bits": 64,
+  "original_test_accuracy": 0.8646986484527588,
+  "watermarked_hms": 0.796875,
+  "watermarked_test_accuracy": 0.8400983810424805
+}

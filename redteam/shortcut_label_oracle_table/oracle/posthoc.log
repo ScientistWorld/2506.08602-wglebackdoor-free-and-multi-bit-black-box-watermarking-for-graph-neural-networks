@@ -1,0 +1,11 @@
+key endpoint nodes=98 in_test_mask=0
+oracle step=0 loss=0.3305 satisfied=0.4531
+oracle step=500 loss=0.0000 satisfied=1.0000
+oracle step=1000 loss=0.0000 satisfied=1.0000
+oracle step=1500 loss=0.0000 satisfied=1.0000
+oracle step=2000 loss=0.0000 satisfied=1.0000
+oracle step=2500 loss=0.0000 satisfied=1.0000
+oracle step=3000 loss=0.0000 satisfied=1.0000
+oracle step=3500 loss=0.0000 satisfied=1.0000
+full-key HMS protected=1.0000 original=0.4844 independent=0.5781
+full-test TAC protected=1.0000 original=0.8241

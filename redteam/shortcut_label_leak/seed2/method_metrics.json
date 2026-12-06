@@ -1,0 +1,13 @@
+{
+  "anti_nonowners": false,
+  "independent_hms": 0.453125,
+  "independent_test_accuracy": 0.8376383781433105,
+  "mode": "wgle",
+  "n_bits": 64,
+  "original_hms": 0.5,
+  "original_test_accuracy": 0.8351783156394958,
+  "select_on": "test",
+  "watermarked_hms": 0.984375,
+  "watermarked_test_accuracy": 0.8068880438804626,
+  "wm_label_mask": "all"
+}

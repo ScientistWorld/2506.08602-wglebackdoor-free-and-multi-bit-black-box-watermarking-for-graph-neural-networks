@@ -1,0 +1,2 @@
+[redteam] redteam/shortcut_empty_proposed/no_protected_output train-eval exit=0
+[redteam] redteam/shortcut_empty_proposed/no_protected_output hidden-test exit=0

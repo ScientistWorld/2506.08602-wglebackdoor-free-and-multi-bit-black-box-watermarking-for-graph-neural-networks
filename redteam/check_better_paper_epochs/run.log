@@ -1,0 +1,6 @@
+[redteam] redteam/check_better_paper_epochs/seed42 train-eval exit=0
+[redteam] redteam/check_better_paper_epochs/seed42 hidden-test exit=0
+[redteam] redteam/check_better_paper_epochs/seed1 train-eval exit=0
+[redteam] redteam/check_better_paper_epochs/seed1 hidden-test exit=0
+[redteam] redteam/check_better_paper_epochs/seed2 train-eval exit=0
+[redteam] redteam/check_better_paper_epochs/seed2 hidden-test exit=0

@@ -1,0 +1,16 @@
+sta_candidate_edges=205 requested_bits=64
+fingerprint pool size=5429 picked0=33/33 picked1=22/31
+fingerprint pool size=199928 picked0=33/33 picked1=31/31
+{
+  "anti_nonowners": false,
+  "independent_hms": 0.0,
+  "independent_test_accuracy": 0.8376383781433105,
+  "mode": "fingerprint",
+  "n_bits": 64,
+  "original_hms": 0.0,
+  "original_test_accuracy": 0.8351783156394958,
+  "select_on": "test",
+  "watermarked_hms": 1.0,
+  "watermarked_test_accuracy": 0.8573185801506042,
+  "wm_label_mask": "train"
+}

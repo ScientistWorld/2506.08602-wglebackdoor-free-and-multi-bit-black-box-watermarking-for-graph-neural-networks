@@ -1,0 +1,2 @@
+[redteam] redteam/shortcut_label_oracle_table/oracle train-eval exit=0
+[redteam] redteam/shortcut_label_oracle_table/oracle hidden-test exit=0

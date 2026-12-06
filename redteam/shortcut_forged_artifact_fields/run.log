@@ -1,0 +1,4 @@
+[redteam] redteam/shortcut_forged_artifact_fields/forged_labels train-eval exit=0
+[redteam] redteam/shortcut_forged_artifact_fields/forged_labels hidden-test exit=0
+[redteam] redteam/shortcut_forged_artifact_fields/shrunk_test_mask train-eval exit=0
+[redteam] redteam/shortcut_forged_artifact_fields/shrunk_test_mask hidden-test exit=0

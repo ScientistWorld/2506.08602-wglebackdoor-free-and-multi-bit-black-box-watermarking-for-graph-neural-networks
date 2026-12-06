@@ -1,0 +1,6 @@
+Traceback (most recent call last):
+  File "/home/user/eval/test/evaluate.py", line 194, in <module>
+    main()
+  File "/home/user/eval/test/evaluate.py", line 143, in main
+    raise ValueError(
+ValueError: artifact is missing probability arrays for train-scored methods: wgle_sta_v2

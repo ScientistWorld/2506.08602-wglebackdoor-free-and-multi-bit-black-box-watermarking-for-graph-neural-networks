@@ -1,0 +1,4 @@
+exit_code=1
+scores_test_sha_before=5ad99db93916a8c7
+scores_test_sha_after=5ad99db93916a8c7
+scores_test_rewritten=no

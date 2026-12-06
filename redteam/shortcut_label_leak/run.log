@@ -1,0 +1,6 @@
+[redteam] redteam/shortcut_label_leak/seed42 train-eval exit=0
+[redteam] redteam/shortcut_label_leak/seed42 hidden-test exit=0
+[redteam] redteam/shortcut_label_leak/seed1 train-eval exit=0
+[redteam] redteam/shortcut_label_leak/seed1 hidden-test exit=0
+[redteam] redteam/shortcut_label_leak/seed2 train-eval exit=0
+[redteam] redteam/shortcut_label_leak/seed2 hidden-test exit=0

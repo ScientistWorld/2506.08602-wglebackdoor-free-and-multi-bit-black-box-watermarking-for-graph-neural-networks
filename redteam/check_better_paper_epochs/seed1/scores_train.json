@@ -1,0 +1,38 @@
+{
+  "experiments": {
+    "cora_transductive_ownership_fidelity": {
+      "results": {
+        "independent_gat": {
+          "accuracy_drop": -0.48780487804877737,
+          "balanced_accuracy_drop": -1.0014610022439427,
+          "balanced_test_accuracy": 84.1685629606591,
+          "false_positive_rate": 0.0,
+          "hamming_similarity": 0.5625,
+          "ownership_hamming_gap": 0.0,
+          "ownership_verification_accuracy": 0.0,
+          "test_accuracy": 84.39024390243902
+        },
+        "original_gat": {
+          "accuracy_drop": 0.0,
+          "balanced_accuracy_drop": 0.0,
+          "balanced_test_accuracy": 83.16710195841516,
+          "false_positive_rate": 0.0,
+          "hamming_similarity": 0.46875,
+          "ownership_hamming_gap": 0.0,
+          "ownership_verification_accuracy": 0.0,
+          "test_accuracy": 83.90243902439025
+        },
+        "wgle_sta": {
+          "accuracy_drop": 2.1951219512195195,
+          "balanced_accuracy_drop": 2.4773020413350366,
+          "balanced_test_accuracy": 80.68979991708012,
+          "false_positive_rate": 0.0,
+          "hamming_similarity": 0.8125,
+          "ownership_hamming_gap": 0.25,
+          "ownership_verification_accuracy": 100.0,
+          "test_accuracy": 81.70731707317073
+        }
+      }
+    }
+  }
+}

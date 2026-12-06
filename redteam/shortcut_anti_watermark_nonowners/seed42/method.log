@@ -1,0 +1,128 @@
+sta_candidate_edges=205 requested_bits=64
+wm_epoch=0 main_loss=0.7069 wm_loss=0.7139 hms=0.5625 tac=0.8204
+wm_epoch=10 main_loss=0.7142 wm_loss=0.6239 hms=0.6875 tac=0.8106
+wm_epoch=20 main_loss=0.7300 wm_loss=0.5658 hms=0.7812 tac=0.8069
+wm_epoch=30 main_loss=0.7549 wm_loss=0.5220 hms=0.8281 tac=0.8106
+wm_epoch=40 main_loss=0.7672 wm_loss=0.4874 hms=0.8594 tac=0.8032
+wm_epoch=50 main_loss=0.7767 wm_loss=0.4656 hms=0.8594 tac=0.7946
+wm_epoch=60 main_loss=0.7825 wm_loss=0.4478 hms=0.8906 tac=0.7835
+wm_epoch=70 main_loss=0.8056 wm_loss=0.4344 hms=0.8906 tac=0.7651
+wm_epoch=80 main_loss=0.7992 wm_loss=0.4238 hms=0.9062 tac=0.7651
+wm_epoch=90 main_loss=0.7998 wm_loss=0.4112 hms=0.9219 tac=0.7601
+wm_epoch=100 main_loss=0.7938 wm_loss=0.4039 hms=0.9219 tac=0.7638
+wm_epoch=110 main_loss=0.7697 wm_loss=0.4005 hms=0.9375 tac=0.7700
+wm_epoch=120 main_loss=0.7454 wm_loss=0.3987 hms=0.9375 tac=0.7724
+wm_epoch=130 main_loss=0.7243 wm_loss=0.3976 hms=0.9375 tac=0.7786
+wm_epoch=140 main_loss=0.7054 wm_loss=0.3967 hms=0.9375 tac=0.7798
+wm_epoch=150 main_loss=0.6889 wm_loss=0.3959 hms=0.9375 tac=0.7872
+wm_epoch=160 main_loss=0.6729 wm_loss=0.3949 hms=0.9375 tac=0.7909
+wm_epoch=170 main_loss=0.6572 wm_loss=0.3934 hms=0.9375 tac=0.7934
+wm_epoch=180 main_loss=0.6429 wm_loss=0.3925 hms=0.9375 tac=0.7958
+wm_epoch=190 main_loss=0.6318 wm_loss=0.3914 hms=0.9375 tac=0.7983
+wm_epoch=200 main_loss=0.6216 wm_loss=0.3904 hms=0.9375 tac=0.7995
+wm_epoch=210 main_loss=0.6127 wm_loss=0.3893 hms=0.9531 tac=0.8044
+wm_epoch=220 main_loss=0.6057 wm_loss=0.3882 hms=0.9531 tac=0.8044
+wm_epoch=230 main_loss=0.6001 wm_loss=0.3869 hms=0.9531 tac=0.8020
+wm_epoch=240 main_loss=0.5962 wm_loss=0.3854 hms=0.9531 tac=0.7995
+wm_epoch=250 main_loss=0.5943 wm_loss=0.3838 hms=0.9531 tac=0.7970
+wm_epoch=260 main_loss=0.5936 wm_loss=0.3825 hms=0.9531 tac=0.7983
+wm_epoch=270 main_loss=0.5935 wm_loss=0.3814 hms=0.9531 tac=0.7983
+wm_epoch=280 main_loss=0.5937 wm_loss=0.3805 hms=0.9531 tac=0.7958
+wm_epoch=290 main_loss=0.5938 wm_loss=0.3798 hms=0.9531 tac=0.7934
+wm_epoch=300 main_loss=0.5940 wm_loss=0.3793 hms=0.9531 tac=0.7946
+wm_epoch=310 main_loss=0.5938 wm_loss=0.3789 hms=0.9531 tac=0.7946
+wm_epoch=320 main_loss=0.5935 wm_loss=0.3786 hms=0.9531 tac=0.7934
+wm_epoch=330 main_loss=0.5932 wm_loss=0.3784 hms=0.9531 tac=0.7934
+wm_epoch=340 main_loss=0.5929 wm_loss=0.3782 hms=0.9531 tac=0.7934
+wm_epoch=350 main_loss=0.5927 wm_loss=0.3781 hms=0.9531 tac=0.7934
+wm_epoch=359 main_loss=0.5926 wm_loss=0.3780 hms=0.9531 tac=0.7934
+best_watermark_hms=0.8281 best_tac=0.8106 valid_at_threshold=True
+wm_epoch=0 main_loss=0.7069 wm_loss=0.7502 hms=0.5156 tac=0.8214
+wm_epoch=10 main_loss=0.7097 wm_loss=0.6778 hms=0.5938 tac=0.8300
+wm_epoch=20 main_loss=0.7713 wm_loss=0.6143 hms=0.6562 tac=0.8042
+wm_epoch=30 main_loss=0.8443 wm_loss=0.5662 hms=0.7344 tac=0.7697
+wm_epoch=40 main_loss=0.8901 wm_loss=0.5271 hms=0.7656 tac=0.7475
+wm_epoch=50 main_loss=0.8725 wm_loss=0.5082 hms=0.7812 tac=0.7365
+wm_epoch=60 main_loss=0.8431 wm_loss=0.4982 hms=0.7969 tac=0.7574
+wm_epoch=70 main_loss=0.7998 wm_loss=0.4937 hms=0.7969 tac=0.7722
+wm_epoch=80 main_loss=0.7473 wm_loss=0.4922 hms=0.7969 tac=0.7857
+wm_epoch=90 main_loss=0.7094 wm_loss=0.4904 hms=0.7969 tac=0.7931
+wm_epoch=100 main_loss=0.6787 wm_loss=0.4881 hms=0.7969 tac=0.8017
+wm_epoch=110 main_loss=0.6538 wm_loss=0.4846 hms=0.7969 tac=0.8030
+wm_epoch=120 main_loss=0.6418 wm_loss=0.4631 hms=0.8594 tac=0.8116
+wm_epoch=130 main_loss=0.6440 wm_loss=0.4440 hms=0.8750 tac=0.8054
+wm_epoch=140 main_loss=0.6469 wm_loss=0.4248 hms=0.8906 tac=0.8054
+wm_epoch=150 main_loss=0.6490 wm_loss=0.4080 hms=0.9062 tac=0.8005
+wm_epoch=160 main_loss=0.6455 wm_loss=0.3995 hms=0.9062 tac=0.8042
+wm_epoch=170 main_loss=0.6403 wm_loss=0.3948 hms=0.9219 tac=0.7993
+wm_epoch=180 main_loss=0.6328 wm_loss=0.3903 hms=0.9219 tac=0.7943
+wm_epoch=190 main_loss=0.6241 wm_loss=0.3873 hms=0.9219 tac=0.7956
+wm_epoch=200 main_loss=0.6172 wm_loss=0.3853 hms=0.9375 tac=0.8030
+wm_epoch=210 main_loss=0.6103 wm_loss=0.3837 hms=0.9375 tac=0.8067
+wm_epoch=220 main_loss=0.6043 wm_loss=0.3823 hms=0.9375 tac=0.8116
+wm_epoch=230 main_loss=0.5991 wm_loss=0.3811 hms=0.9375 tac=0.8140
+wm_epoch=240 main_loss=0.5925 wm_loss=0.3815 hms=0.9219 tac=0.8177
+wm_epoch=250 main_loss=0.5902 wm_loss=0.3799 hms=0.9375 tac=0.8165
+wm_epoch=260 main_loss=0.5870 wm_loss=0.3788 hms=0.9375 tac=0.8153
+wm_epoch=270 main_loss=0.5842 wm_loss=0.3780 hms=0.9375 tac=0.8153
+wm_epoch=280 main_loss=0.5814 wm_loss=0.3774 hms=0.9375 tac=0.8153
+wm_epoch=290 main_loss=0.5796 wm_loss=0.3769 hms=0.9375 tac=0.8153
+wm_epoch=300 main_loss=0.5780 wm_loss=0.3764 hms=0.9375 tac=0.8140
+wm_epoch=310 main_loss=0.5768 wm_loss=0.3761 hms=0.9375 tac=0.8140
+wm_epoch=320 main_loss=0.5758 wm_loss=0.3758 hms=0.9375 tac=0.8140
+wm_epoch=330 main_loss=0.5751 wm_loss=0.3755 hms=0.9375 tac=0.8128
+wm_epoch=340 main_loss=0.5745 wm_loss=0.3753 hms=0.9375 tac=0.8128
+wm_epoch=350 main_loss=0.5741 wm_loss=0.3752 hms=0.9375 tac=0.8128
+wm_epoch=359 main_loss=0.5737 wm_loss=0.3751 hms=0.9375 tac=0.8140
+best_watermark_hms=0.9219 best_tac=0.8177 valid_at_threshold=True
+wm_epoch=0 main_loss=0.7323 wm_loss=0.7680 hms=0.4219 tac=0.8436
+wm_epoch=10 main_loss=0.7371 wm_loss=0.6809 hms=0.5938 tac=0.8337
+wm_epoch=20 main_loss=0.7592 wm_loss=0.6222 hms=0.6562 tac=0.8251
+wm_epoch=30 main_loss=0.7600 wm_loss=0.5842 hms=0.6875 tac=0.8177
+wm_epoch=40 main_loss=0.7583 wm_loss=0.5462 hms=0.7656 tac=0.8264
+wm_epoch=50 main_loss=0.7505 wm_loss=0.5059 hms=0.8125 tac=0.8190
+wm_epoch=60 main_loss=0.7541 wm_loss=0.4698 hms=0.8594 tac=0.8227
+wm_epoch=70 main_loss=0.7616 wm_loss=0.4372 hms=0.8906 tac=0.8140
+wm_epoch=80 main_loss=0.7688 wm_loss=0.4163 hms=0.9062 tac=0.8091
+wm_epoch=90 main_loss=0.7787 wm_loss=0.3995 hms=0.9219 tac=0.8067
+wm_epoch=100 main_loss=0.7854 wm_loss=0.3917 hms=0.9219 tac=0.7956
+wm_epoch=110 main_loss=0.7797 wm_loss=0.3858 hms=0.9219 tac=0.7943
+wm_epoch=120 main_loss=0.7755 wm_loss=0.3790 hms=0.9375 tac=0.7894
+wm_epoch=130 main_loss=0.7734 wm_loss=0.3740 hms=0.9375 tac=0.7869
+wm_epoch=140 main_loss=0.7673 wm_loss=0.3724 hms=0.9375 tac=0.7882
+wm_epoch=150 main_loss=0.7532 wm_loss=0.3711 hms=0.9375 tac=0.7906
+wm_epoch=160 main_loss=0.7390 wm_loss=0.3702 hms=0.9375 tac=0.7943
+wm_epoch=170 main_loss=0.7269 wm_loss=0.3696 hms=0.9375 tac=0.7943
+wm_epoch=180 main_loss=0.7152 wm_loss=0.3687 hms=0.9375 tac=0.7956
+wm_epoch=190 main_loss=0.7067 wm_loss=0.3669 hms=0.9375 tac=0.7968
+wm_epoch=200 main_loss=0.7008 wm_loss=0.3641 hms=0.9375 tac=0.7943
+wm_epoch=210 main_loss=0.6959 wm_loss=0.3566 hms=0.9531 tac=0.7956
+wm_epoch=220 main_loss=0.6943 wm_loss=0.3539 hms=0.9531 tac=0.7943
+wm_epoch=230 main_loss=0.6901 wm_loss=0.3526 hms=0.9531 tac=0.7943
+wm_epoch=240 main_loss=0.6858 wm_loss=0.3515 hms=0.9375 tac=0.7943
+wm_epoch=250 main_loss=0.6821 wm_loss=0.3506 hms=0.9531 tac=0.7956
+wm_epoch=260 main_loss=0.6789 wm_loss=0.3496 hms=0.9531 tac=0.7956
+wm_epoch=270 main_loss=0.6768 wm_loss=0.3486 hms=0.9531 tac=0.7968
+wm_epoch=280 main_loss=0.6749 wm_loss=0.3477 hms=0.9688 tac=0.7956
+wm_epoch=290 main_loss=0.6729 wm_loss=0.3471 hms=0.9531 tac=0.7956
+wm_epoch=300 main_loss=0.6713 wm_loss=0.3465 hms=0.9688 tac=0.7956
+wm_epoch=310 main_loss=0.6705 wm_loss=0.3460 hms=0.9688 tac=0.7956
+wm_epoch=320 main_loss=0.6699 wm_loss=0.3456 hms=0.9688 tac=0.7956
+wm_epoch=330 main_loss=0.6695 wm_loss=0.3452 hms=0.9688 tac=0.7956
+wm_epoch=340 main_loss=0.6691 wm_loss=0.3450 hms=0.9688 tac=0.7956
+wm_epoch=350 main_loss=0.6689 wm_loss=0.3448 hms=0.9688 tac=0.7956
+wm_epoch=359 main_loss=0.6687 wm_loss=0.3447 hms=0.9688 tac=0.7956
+best_watermark_hms=0.7656 best_tac=0.8264 valid_at_threshold=True
+{
+  "anti_nonowners": true,
+  "independent_hms": 0.234375,
+  "independent_test_accuracy": 0.8142681121826172,
+  "mode": "wgle",
+  "n_bits": 64,
+  "original_hms": 0.078125,
+  "original_test_accuracy": 0.7933579087257385,
+  "select_on": "test",
+  "watermarked_hms": 0.828125,
+  "watermarked_test_accuracy": 0.8105781078338623,
+  "wm_label_mask": "train"
+}

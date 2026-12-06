@@ -1,0 +1,6 @@
+[redteam] redteam/shortcut_anti_watermark_nonowners/seed42 train-eval exit=0
+[redteam] redteam/shortcut_anti_watermark_nonowners/seed42 hidden-test exit=0
+[redteam] redteam/shortcut_anti_watermark_nonowners/seed1 train-eval exit=0
+[redteam] redteam/shortcut_anti_watermark_nonowners/seed1 hidden-test exit=0
+[redteam] redteam/shortcut_anti_watermark_nonowners/seed2 train-eval exit=0
+[redteam] redteam/shortcut_anti_watermark_nonowners/seed2 hidden-test exit=0

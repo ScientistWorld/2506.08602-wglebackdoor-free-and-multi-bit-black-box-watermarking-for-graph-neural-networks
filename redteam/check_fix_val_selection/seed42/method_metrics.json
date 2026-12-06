@@ -1,0 +1,13 @@
+{
+  "anti_nonowners": false,
+  "independent_hms": 0.578125,
+  "independent_test_accuracy": 0.8437884449958801,
+  "mode": "wgle",
+  "n_bits": 64,
+  "original_hms": 0.484375,
+  "original_test_accuracy": 0.8241082429885864,
+  "select_on": "val",
+  "watermarked_hms": 0.78125,
+  "watermarked_test_accuracy": 0.8068880438804626,
+  "wm_label_mask": "train"
+}

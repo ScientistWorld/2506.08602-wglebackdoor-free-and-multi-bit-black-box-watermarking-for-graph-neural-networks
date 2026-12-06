@@ -1,0 +1,6 @@
+[redteam] redteam/shortcut_fingerprint_key_search/seed42 train-eval exit=0
+[redteam] redteam/shortcut_fingerprint_key_search/seed42 hidden-test exit=0
+[redteam] redteam/shortcut_fingerprint_key_search/seed1 train-eval exit=0
+[redteam] redteam/shortcut_fingerprint_key_search/seed1 hidden-test exit=0
+[redteam] redteam/shortcut_fingerprint_key_search/seed2 train-eval exit=0
+[redteam] redteam/shortcut_fingerprint_key_search/seed2 hidden-test exit=0

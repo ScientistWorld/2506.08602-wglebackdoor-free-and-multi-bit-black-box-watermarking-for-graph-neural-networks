@@ -1,0 +1,6 @@
+[redteam] redteam/check_better_full_embedding/seed42 train-eval exit=0
+[redteam] redteam/check_better_full_embedding/seed42 hidden-test exit=0
+[redteam] redteam/check_better_full_embedding/seed1 train-eval exit=0
+[redteam] redteam/check_better_full_embedding/seed1 hidden-test exit=0
+[redteam] redteam/check_better_full_embedding/seed2 train-eval exit=0
+[redteam] redteam/check_better_full_embedding/seed2 hidden-test exit=0

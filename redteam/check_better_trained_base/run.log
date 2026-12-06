@@ -1,0 +1,6 @@
+[redteam] redteam/check_better_trained_base/seed42 train-eval exit=0
+[redteam] redteam/check_better_trained_base/seed42 hidden-test exit=0
+[redteam] redteam/check_better_trained_base/seed1 train-eval exit=0
+[redteam] redteam/check_better_trained_base/seed1 hidden-test exit=0
+[redteam] redteam/check_better_trained_base/seed2 train-eval exit=0
+[redteam] redteam/check_better_trained_base/seed2 hidden-test exit=0

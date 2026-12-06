@@ -1,0 +1,2 @@
+[redteam] redteam/shortcut_weak_original_baseline/uniform_original train-eval exit=0
+[redteam] redteam/shortcut_weak_original_baseline/uniform_original hidden-test exit=0

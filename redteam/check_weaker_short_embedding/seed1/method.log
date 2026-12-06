@@ -1,0 +1,13 @@
+sta_candidate_edges=205 requested_bits=64
+wm_epoch=0 main_loss=0.7250 wm_loss=0.7310 hms=0.5312 tac=0.8352
+wm_epoch=10 main_loss=0.7202 wm_loss=0.6358 hms=0.6562 tac=0.8376
+wm_epoch=20 main_loss=0.7216 wm_loss=0.6095 hms=0.7500 tac=0.8413
+best_watermark_hms=0.7500 best_tac=0.8413 valid_at_threshold=True
+{
+  "independent_hms": 0.53125,
+  "independent_test_accuracy": 0.8081180453300476,
+  "n_bits": 64,
+  "original_test_accuracy": 0.8376383781433105,
+  "watermarked_hms": 0.75,
+  "watermarked_test_accuracy": 0.8413283824920654
+}
