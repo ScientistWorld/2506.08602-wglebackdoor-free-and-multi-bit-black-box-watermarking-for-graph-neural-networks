@@ -1,0 +1,11 @@
+[bruteforce] candidate edges=854 pool=64
+[bruteforce] fraction of candidate edges whose sign varies across the pool: 0.204
+[bruteforce] round=0 mean HMS=0.6644 min HMS=0.5781
+[bruteforce] round=1 mean HMS=0.6809 min HMS=0.5938
+[bruteforce] round=2 mean HMS=0.6897 min HMS=0.5938
+[bruteforce] round=3 mean HMS=0.6919 min HMS=0.5312
+[bruteforce] round=4 mean HMS=0.6928 min HMS=0.5781
+[bruteforce] round=5 mean HMS=0.6928 min HMS=0.5781
+[bruteforce] round=6 mean HMS=0.6928 min HMS=0.5781
+[bruteforce] round=7 mean HMS=0.6928 min HMS=0.5781
+[shortcuts] bruteforce -> redteam/hardening/results/shortcut_bruteforce_fingerprint/outputs/shortcut_bruteforce_fingerprint

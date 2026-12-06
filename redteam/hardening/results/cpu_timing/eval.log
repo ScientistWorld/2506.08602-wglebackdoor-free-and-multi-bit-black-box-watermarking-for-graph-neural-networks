@@ -1,0 +1,4 @@
+[test-eval] wgle_sta: ok in 213.5s on cpu
+{"cora_transductive_finetuning_robustness": {"hamming_similarity": 0.8424479166666666, "ownership_verification_accuracy": 100.0}, "cora_transductive_ownership_fidelity": {"accuracy_drop": 0.6937226057052603, "hamming_similarity": 0.9575, "ownership_verification_accuracy": 100.0}, "cora_transductive_pruning_robustness": {"hamming_similarity": 0.7671875, "ownership_verification_accuracy": 72.0}}
+[test-eval] wrote redteam/hardening/results/cpu_timing/scores_test_cpu.json (1 method(s))
+cpu wall seconds=226 nproc=4

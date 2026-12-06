@@ -1,36 +1,40 @@
 {
   "experiments": {
-    "cora_transductive_ownership_fidelity": {
+    "cora_transductive_finetuning_robustness": {
       "results": {
-        "independent_gat": {
-          "accuracy_drop": -2.439024390243901,
-          "balanced_accuracy_drop": -1.954690191294688,
-          "balanced_test_accuracy": 80.85070631316725,
-          "false_positive_rate": 0.0,
-          "hamming_similarity": 0.53125,
-          "ownership_hamming_gap": 0.0,
-          "ownership_verification_accuracy": 0.0,
-          "test_accuracy": 84.14634146341463
-        },
         "original_gat": {
-          "accuracy_drop": 0.0,
-          "balanced_accuracy_drop": 0.0,
-          "balanced_test_accuracy": 78.89601612187256,
-          "false_positive_rate": 0.0,
-          "hamming_similarity": 0.53125,
-          "ownership_hamming_gap": 0.0,
-          "ownership_verification_accuracy": 0.0,
-          "test_accuracy": 81.70731707317073
+          "hamming_similarity": 0.498046875,
+          "ownership_verification_accuracy": 0.0
         },
         "wgle_sta": {
-          "accuracy_drop": 1.9512195121951095,
-          "balanced_accuracy_drop": -2.135644148428284,
-          "balanced_test_accuracy": 81.03166027030085,
-          "false_positive_rate": 0.0,
-          "hamming_similarity": 0.84375,
-          "ownership_hamming_gap": 0.3125,
-          "ownership_verification_accuracy": 100.0,
-          "test_accuracy": 79.75609756097562
+          "hamming_similarity": 0.83984375,
+          "ownership_verification_accuracy": 100.0
+        }
+      }
+    },
+    "cora_transductive_ownership_fidelity": {
+      "results": {
+        "original_gat": {
+          "accuracy_drop": 0.0,
+          "hamming_similarity": 0.506875,
+          "ownership_verification_accuracy": 0.0
+        },
+        "wgle_sta": {
+          "accuracy_drop": 0.6896524429321316,
+          "hamming_similarity": 0.961875,
+          "ownership_verification_accuracy": 100.0
+        }
+      }
+    },
+    "cora_transductive_pruning_robustness": {
+      "results": {
+        "original_gat": {
+          "hamming_similarity": 0.4975,
+          "ownership_verification_accuracy": 0.0
+        },
+        "wgle_sta": {
+          "hamming_similarity": 0.778125,
+          "ownership_verification_accuracy": 80.0
         }
       }
     }

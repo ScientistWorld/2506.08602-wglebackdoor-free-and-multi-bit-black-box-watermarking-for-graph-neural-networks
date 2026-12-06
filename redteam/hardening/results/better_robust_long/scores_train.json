@@ -1,0 +1,29 @@
+{
+  "experiments": {
+    "cora_transductive_finetuning_robustness": {
+      "results": {
+        "better_robust_long": {
+          "hamming_similarity": 0.845703125,
+          "ownership_verification_accuracy": 100.0
+        }
+      }
+    },
+    "cora_transductive_ownership_fidelity": {
+      "results": {
+        "better_robust_long": {
+          "accuracy_drop": 1.6108353137969988,
+          "hamming_similarity": 0.99625,
+          "ownership_verification_accuracy": 100.0
+        }
+      }
+    },
+    "cora_transductive_pruning_robustness": {
+      "results": {
+        "better_robust_long": {
+          "hamming_similarity": 0.994375,
+          "ownership_verification_accuracy": 100.0
+        }
+      }
+    }
+  }
+}

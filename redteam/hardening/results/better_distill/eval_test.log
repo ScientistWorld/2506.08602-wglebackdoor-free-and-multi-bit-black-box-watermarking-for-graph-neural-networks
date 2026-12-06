@@ -1,0 +1,3 @@
+[test-eval] better_distill: ok in 17.1s on cuda
+{"cora_transductive_finetuning_robustness": {"hamming_similarity": 0.83203125, "ownership_verification_accuracy": 100.0}, "cora_transductive_ownership_fidelity": {"accuracy_drop": 0.24845921993255082, "hamming_similarity": 0.9565625, "ownership_verification_accuracy": 100.0}, "cora_transductive_pruning_robustness": {"hamming_similarity": 0.7571875, "ownership_verification_accuracy": 54.0}}
+[test-eval] wrote redteam/hardening/results/better_distill/scores_test.json (1 method(s))

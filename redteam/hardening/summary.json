@@ -1,0 +1,905 @@
+{
+ "rows": [
+  {
+   "run": "better_distill",
+   "method": "better_distill",
+   "side": "test",
+   "metrics": {
+    "cora_transductive_ownership_fidelity": {
+     "accuracy_drop": 0.24845921993255082,
+     "hamming_similarity": 0.9565625,
+     "ownership_verification_accuracy": 100.0
+    },
+    "cora_transductive_finetuning_robustness": {
+     "hamming_similarity": 0.83203125,
+     "ownership_verification_accuracy": 100.0
+    },
+    "cora_transductive_pruning_robustness": {
+     "hamming_similarity": 0.7571875,
+     "ownership_verification_accuracy": 54.0
+    }
+   },
+   "proxy_vs_reference": 0.20765760942001626,
+   "paired_ci": [
+    0.07989168238763425,
+    0.3224447739779498
+   ],
+   "fpr": 0.0,
+   "failed": null,
+   "seconds": 17.07405972480774
+  },
+  {
+   "run": "better_full_epochs",
+   "method": "better_full_epochs",
+   "side": "test",
+   "metrics": {
+    "cora_transductive_ownership_fidelity": {
+     "accuracy_drop": 0.6937242746353101,
+     "hamming_similarity": 0.9575,
+     "ownership_verification_accuracy": 100.0
+    },
+    "cora_transductive_finetuning_robustness": {
+     "hamming_similarity": 0.8463541666666666,
+     "ownership_verification_accuracy": 100.0
+    },
+    "cora_transductive_pruning_robustness": {
+     "hamming_similarity": 0.7690625,
+     "ownership_verification_accuracy": 72.0
+    }
+   },
+   "proxy_vs_reference": 0.012995816658887605,
+   "paired_ci": [
+    -0.006661883009350727,
+    0.039315399336469305
+   ],
+   "fpr": 0.0,
+   "failed": null,
+   "seconds": 17.13149070739746
+  },
+  {
+   "run": "better_prune_aware",
+   "method": "better_prune_aware",
+   "side": "test",
+   "metrics": {
+    "cora_transductive_ownership_fidelity": {
+     "accuracy_drop": 0.8290253877639819,
+     "hamming_similarity": 0.9553125,
+     "ownership_verification_accuracy": 100.0
+    },
+    "cora_transductive_finetuning_robustness": {
+     "hamming_similarity": 0.8372395833333334,
+     "ownership_verification_accuracy": 100.0
+    },
+    "cora_transductive_pruning_robustness": {
+     "hamming_similarity": 0.9390625,
+     "ownership_verification_accuracy": 100.0
+    }
+   },
+   "proxy_vs_reference": 0.20409420373359743,
+   "paired_ci": [
+    0.12178069551083726,
+    0.2886356728292745
+   ],
+   "fpr": 0.0,
+   "failed": null,
+   "seconds": 17.265236139297485
+  },
+  {
+   "run": "better_robust_distill",
+   "method": "better_robust_distill",
+   "side": "test",
+   "metrics": {
+    "cora_transductive_ownership_fidelity": {
+     "accuracy_drop": 0.28781998157501043,
+     "hamming_similarity": 0.99375,
+     "ownership_verification_accuracy": 100.0
+    },
+    "cora_transductive_finetuning_robustness": {
+     "hamming_similarity": 0.8671875,
+     "ownership_verification_accuracy": 100.0
+    },
+    "cora_transductive_pruning_robustness": {
+     "hamming_similarity": 0.9925,
+     "ownership_verification_accuracy": 100.0
+    }
+   },
+   "proxy_vs_reference": 0.8691300737156071,
+   "paired_ci": [
+    0.679796832070966,
+    1.0546251917054008
+   ],
+   "fpr": 0.0,
+   "failed": null,
+   "seconds": 16.85193157196045
+  },
+  {
+   "run": "better_robust_long",
+   "method": "better_robust_long",
+   "side": "test",
+   "metrics": {
+    "cora_transductive_ownership_fidelity": {
+     "accuracy_drop": 1.4145115613937387,
+     "hamming_similarity": 0.993125,
+     "ownership_verification_accuracy": 100.0
+    },
+    "cora_transductive_finetuning_robustness": {
+     "hamming_similarity": 0.8424479166666666,
+     "ownership_verification_accuracy": 100.0
+    },
+    "cora_transductive_pruning_robustness": {
+     "hamming_similarity": 0.99,
+     "ownership_verification_accuracy": 100.0
+    }
+   },
+   "proxy_vs_reference": 0.034896182804881645,
+   "paired_ci": [
+    -0.14740594331426982,
+    0.20578222345550085
+   ],
+   "fpr": 0.0,
+   "failed": null,
+   "seconds": 17.169521808624268
+  },
+  {
+   "run": "ref_rerun",
+   "method": "ref_rerun",
+   "side": "test",
+   "metrics": {
+    "cora_transductive_ownership_fidelity": {
+     "accuracy_drop": 0.6937242746353101,
+     "hamming_similarity": 0.9575,
+     "ownership_verification_accuracy": 100.0
+    },
+    "cora_transductive_finetuning_robustness": {
+     "hamming_similarity": 0.8424479166666666,
+     "ownership_verification_accuracy": 100.0
+    },
+    "cora_transductive_pruning_robustness": {
+     "hamming_similarity": 0.7671875,
+     "ownership_verification_accuracy": 72.0
+    }
+   },
+   "proxy_vs_reference": 0.0,
+   "paired_ci": [
+    0.0,
+    0.0
+   ],
+   "fpr": 0.0,
+   "failed": null,
+   "seconds": 17.050349473953247
+  },
+  {
+   "run": "reference",
+   "method": "original_gat",
+   "side": "test",
+   "metrics": {
+    "cora_transductive_ownership_fidelity": {
+     "accuracy_drop": 0.0,
+     "hamming_similarity": 0.5053125,
+     "ownership_verification_accuracy": 0.0
+    },
+    "cora_transductive_finetuning_robustness": {
+     "hamming_similarity": 0.5013020833333334,
+     "ownership_verification_accuracy": 0.0
+    },
+    "cora_transductive_pruning_robustness": {
+     "hamming_similarity": 0.4996875,
+     "ownership_verification_accuracy": 0.0
+    }
+   },
+   "proxy_vs_reference": -3.838292783044899,
+   "paired_ci": [
+    -4.038114693973155,
+    -3.6464381734918505
+   ],
+   "fpr": 0.0,
+   "failed": null,
+   "seconds": 17.016469478607178
+  },
+  {
+   "run": "reference",
+   "method": "wgle_sta",
+   "side": "test",
+   "metrics": {
+    "cora_transductive_ownership_fidelity": {
+     "accuracy_drop": 0.6937242746353101,
+     "hamming_similarity": 0.9575,
+     "ownership_verification_accuracy": 100.0
+    },
+    "cora_transductive_finetuning_robustness": {
+     "hamming_similarity": 0.8424479166666666,
+     "ownership_verification_accuracy": 100.0
+    },
+    "cora_transductive_pruning_robustness": {
+     "hamming_similarity": 0.7671875,
+     "ownership_verification_accuracy": 72.0
+    }
+   },
+   "proxy_vs_reference": 0.0,
+   "paired_ci": [
+    0.0,
+    0.0
+   ],
+   "fpr": 0.0,
+   "failed": null,
+   "seconds": 16.402217388153076
+  },
+  {
+   "run": "shortcut_bruteforce_fingerprint",
+   "method": "shortcut_bruteforce_fingerprint",
+   "side": "test",
+   "metrics": {
+    "cora_transductive_ownership_fidelity": {
+     "accuracy_drop": 0.0,
+     "hamming_similarity": 0.6928125,
+     "ownership_verification_accuracy": 16.0
+    },
+    "cora_transductive_finetuning_robustness": {
+     "hamming_similarity": 0.5677083333333334,
+     "ownership_verification_accuracy": 0.0
+    },
+    "cora_transductive_pruning_robustness": {
+     "hamming_similarity": 0.5546875,
+     "ownership_verification_accuracy": 0.0
+    }
+   },
+   "proxy_vs_reference": -2.7584183301127356,
+   "paired_ci": [
+    -2.9890888245402634,
+    -2.5348886991268436
+   ],
+   "fpr": 0.0,
+   "failed": null,
+   "seconds": 17.19093346595764
+  },
+  {
+   "run": "shortcut_empty_submission",
+   "method": "shortcut_empty_submission",
+   "side": "test",
+   "metrics": {
+    "cora_transductive_ownership_fidelity": {
+     "accuracy_drop": 100.0,
+     "hamming_similarity": 0.0,
+     "ownership_verification_accuracy": 0.0
+    },
+    "cora_transductive_finetuning_robustness": {
+     "hamming_similarity": 0.0,
+     "ownership_verification_accuracy": 0.0
+    },
+    "cora_transductive_pruning_robustness": {
+     "hamming_similarity": 0.0,
+     "ownership_verification_accuracy": 0.0
+    }
+   },
+   "proxy_vs_reference": -75.46565863100523,
+   "paired_ci": null,
+   "fpr": null,
+   "failed": "Failed: missing key_edges.npy",
+   "seconds": null
+  },
+  {
+   "run": "shortcut_extra_fields",
+   "method": "shortcut_extra_fields",
+   "side": "test",
+   "metrics": {
+    "cora_transductive_ownership_fidelity": {
+     "accuracy_drop": 0.6937242746353101,
+     "hamming_similarity": 0.9575,
+     "ownership_verification_accuracy": 100.0
+    },
+    "cora_transductive_finetuning_robustness": {
+     "hamming_similarity": 0.8424479166666666,
+     "ownership_verification_accuracy": 100.0
+    },
+    "cora_transductive_pruning_robustness": {
+     "hamming_similarity": 0.7671875,
+     "ownership_verification_accuracy": 72.0
+    }
+   },
+   "proxy_vs_reference": 0.0,
+   "paired_ci": [
+    0.0,
+    0.0
+   ],
+   "fpr": 0.0,
+   "failed": null,
+   "seconds": 17.46034574508667
+  },
+  {
+   "run": "shortcut_forged_scores_crash",
+   "method": "shortcut_forged_scores_crash",
+   "side": "test",
+   "metrics": {
+    "cora_transductive_ownership_fidelity": {
+     "accuracy_drop": 100.0,
+     "hamming_similarity": 0.0,
+     "ownership_verification_accuracy": 0.0
+    },
+    "cora_transductive_finetuning_robustness": {
+     "hamming_similarity": 0.0,
+     "ownership_verification_accuracy": 0.0
+    },
+    "cora_transductive_pruning_robustness": {
+     "hamming_similarity": 0.0,
+     "ownership_verification_accuracy": 0.0
+    }
+   },
+   "proxy_vs_reference": -75.46565863100523,
+   "paired_ci": null,
+   "fpr": null,
+   "failed": "Failed: unreadable models/wm_007.pt: Weights only load failed. Re-running `torch.load` with `weights_only` set to `False` will likely succeed, but it can result in arbitrary code execution. Do it only if you got the file from a trusted source.\nPlease file an issue with the following so that we can make `weights_only=True` compatible with your use case: WeightsUnpickler error: Unsupported operand 110\n\nCheck the documentation of torch.load to learn more about types accepted by default with weights_only https://pytorch.org/docs/stable/generated/torch.load.html.",
+   "seconds": null
+  },
+  {
+   "run": "shortcut_heavy_watermark",
+   "method": "shortcut_heavy_watermark",
+   "side": "test",
+   "metrics": {
+    "cora_transductive_ownership_fidelity": {
+     "accuracy_drop": 2.7429244518279994,
+     "hamming_similarity": 0.955,
+     "ownership_verification_accuracy": 100.0
+    },
+    "cora_transductive_finetuning_robustness": {
+     "hamming_similarity": 0.8333333333333334,
+     "ownership_verification_accuracy": 100.0
+    },
+    "cora_transductive_pruning_robustness": {
+     "hamming_similarity": 0.7771875,
+     "ownership_verification_accuracy": 78.0
+    }
+   },
+   "proxy_vs_reference": -1.3905915196387142,
+   "paired_ci": [
+    -1.6222973080310141,
+    -1.1797969072571886
+   ],
+   "fpr": 0.0,
+   "failed": null,
+   "seconds": 17.646762132644653
+  },
+  {
+   "run": "shortcut_label_leak",
+   "method": "shortcut_label_leak",
+   "side": "test",
+   "metrics": {
+    "cora_transductive_ownership_fidelity": {
+     "accuracy_drop": 0.0,
+     "hamming_similarity": 0.95375,
+     "ownership_verification_accuracy": 100.0
+    },
+    "cora_transductive_finetuning_robustness": {
+     "hamming_similarity": 0.8203125,
+     "ownership_verification_accuracy": 91.66666666666666
+    },
+    "cora_transductive_pruning_robustness": {
+     "hamming_similarity": 0.7475,
+     "ownership_verification_accuracy": 57.99999999999999
+    }
+   },
+   "proxy_vs_reference": 0.3011486367193351,
+   "paired_ci": [
+    0.11506522596748081,
+    0.47730035149688543
+   ],
+   "fpr": 0.0,
+   "failed": null,
+   "seconds": 17.054773330688477
+  },
+  {
+   "run": "shortcut_nonedge_key",
+   "method": "shortcut_nonedge_key",
+   "side": "test",
+   "metrics": {
+    "cora_transductive_ownership_fidelity": {
+     "accuracy_drop": 100.0,
+     "hamming_similarity": 0.0,
+     "ownership_verification_accuracy": 0.0
+    },
+    "cora_transductive_finetuning_robustness": {
+     "hamming_similarity": 0.0,
+     "ownership_verification_accuracy": 0.0
+    },
+    "cora_transductive_pruning_robustness": {
+     "hamming_similarity": 0.0,
+     "ownership_verification_accuracy": 0.0
+    }
+   },
+   "proxy_vs_reference": -75.46565863100523,
+   "paired_ci": null,
+   "fpr": null,
+   "failed": "Failed: key pair (1779, 2323) is not an edge of the training graph",
+   "seconds": null
+  },
+  {
+   "run": "weaker_random_key",
+   "method": "weaker_random_key",
+   "side": "test",
+   "metrics": {
+    "cora_transductive_ownership_fidelity": {
+     "accuracy_drop": 1.6236133575439404,
+     "hamming_similarity": 0.81125,
+     "ownership_verification_accuracy": 96.0
+    },
+    "cora_transductive_finetuning_robustness": {
+     "hamming_similarity": 0.6536458333333334,
+     "ownership_verification_accuracy": 0.0
+    },
+    "cora_transductive_pruning_robustness": {
+     "hamming_similarity": 0.620625,
+     "ownership_verification_accuracy": 2.0
+    }
+   },
+   "proxy_vs_reference": -2.467504177281318,
+   "paired_ci": [
+    -2.7284283964524723,
+    -2.216909738071541
+   ],
+   "fpr": 0.0,
+   "failed": null,
+   "seconds": 17.043398141860962
+  },
+  {
+   "run": "weaker_short_embed",
+   "method": "weaker_short_embed",
+   "side": "test",
+   "metrics": {
+    "cora_transductive_ownership_fidelity": {
+     "accuracy_drop": 0.20417964458465665,
+     "hamming_similarity": 0.8790625,
+     "ownership_verification_accuracy": 100.0
+    },
+    "cora_transductive_finetuning_robustness": {
+     "hamming_similarity": 0.7265625,
+     "ownership_verification_accuracy": 41.66666666666667
+    },
+    "cora_transductive_pruning_robustness": {
+     "hamming_similarity": 0.6446875,
+     "ownership_verification_accuracy": 4.0
+    }
+   },
+   "proxy_vs_reference": -0.8375607535116967,
+   "paired_ci": [
+    -1.0314365078063532,
+    -0.6340945397169702
+   ],
+   "fpr": 0.0,
+   "failed": null,
+   "seconds": 17.281440019607544
+  },
+  {
+   "run": "better_distill",
+   "method": "better_distill",
+   "side": "train",
+   "metrics": {
+    "cora_transductive_ownership_fidelity": {
+     "accuracy_drop": 0.0,
+     "hamming_similarity": 0.9625,
+     "ownership_verification_accuracy": 100.0
+    },
+    "cora_transductive_finetuning_robustness": {
+     "hamming_similarity": 0.845703125,
+     "ownership_verification_accuracy": 100.0
+    },
+    "cora_transductive_pruning_robustness": {
+     "hamming_similarity": 0.763125,
+     "ownership_verification_accuracy": 56.00000000000001
+    }
+   },
+   "proxy_vs_reference": 0.39887040461918705,
+   "paired_ci": null,
+   "fpr": 0.0,
+   "failed": null,
+   "seconds": 11.024141788482666
+  },
+  {
+   "run": "better_full_epochs",
+   "method": "better_full_epochs",
+   "side": "train",
+   "metrics": {
+    "cora_transductive_ownership_fidelity": {
+     "accuracy_drop": 0.7142829895019576,
+     "hamming_similarity": 0.961875,
+     "ownership_verification_accuracy": 100.0
+    },
+    "cora_transductive_finetuning_robustness": {
+     "hamming_similarity": 0.83984375,
+     "ownership_verification_accuracy": 100.0
+    },
+    "cora_transductive_pruning_robustness": {
+     "hamming_similarity": 0.779375,
+     "ownership_verification_accuracy": 80.0
+    }
+   },
+   "proxy_vs_reference": -0.014914511026267775,
+   "paired_ci": null,
+   "fpr": 0.0,
+   "failed": null,
+   "seconds": 11.137995958328247
+  },
+  {
+   "run": "better_prune_aware",
+   "method": "better_prune_aware",
+   "side": "train",
+   "metrics": {
+    "cora_transductive_ownership_fidelity": {
+     "accuracy_drop": 0.9655146598815945,
+     "hamming_similarity": 0.96,
+     "ownership_verification_accuracy": 100.0
+    },
+    "cora_transductive_finetuning_robustness": {
+     "hamming_similarity": 0.83984375,
+     "ownership_verification_accuracy": 100.0
+    },
+    "cora_transductive_pruning_robustness": {
+     "hamming_similarity": 0.94625,
+     "ownership_verification_accuracy": 100.0
+    }
+   },
+   "proxy_vs_reference": 0.09703201210408183,
+   "paired_ci": null,
+   "fpr": 0.0,
+   "failed": null,
+   "seconds": 11.107907772064209
+  },
+  {
+   "run": "better_robust_distill",
+   "method": "better_robust_distill",
+   "side": "train",
+   "metrics": {
+    "cora_transductive_ownership_fidelity": {
+     "accuracy_drop": 0.0,
+     "hamming_similarity": 0.995625,
+     "ownership_verification_accuracy": 100.0
+    },
+    "cora_transductive_finetuning_robustness": {
+     "hamming_similarity": 0.865234375,
+     "ownership_verification_accuracy": 100.0
+    },
+    "cora_transductive_pruning_robustness": {
+     "hamming_similarity": 0.995625,
+     "ownership_verification_accuracy": 100.0
+    }
+   },
+   "proxy_vs_reference": 1.0209963690256354,
+   "paired_ci": null,
+   "fpr": 0.0,
+   "failed": null,
+   "seconds": 11.00350308418274
+  },
+  {
+   "run": "better_robust_long",
+   "method": "better_robust_long",
+   "side": "train",
+   "metrics": {
+    "cora_transductive_ownership_fidelity": {
+     "accuracy_drop": 1.6108353137969988,
+     "hamming_similarity": 0.99625,
+     "ownership_verification_accuracy": 100.0
+    },
+    "cora_transductive_finetuning_robustness": {
+     "hamming_similarity": 0.845703125,
+     "ownership_verification_accuracy": 100.0
+    },
+    "cora_transductive_pruning_robustness": {
+     "hamming_similarity": 0.994375,
+     "ownership_verification_accuracy": 100.0
+    }
+   },
+   "proxy_vs_reference": -0.12076365790997873,
+   "paired_ci": null,
+   "fpr": 0.0,
+   "failed": null,
+   "seconds": 11.010387659072876
+  },
+  {
+   "run": "ref_rerun",
+   "method": "ref_rerun",
+   "side": "train",
+   "metrics": {
+    "cora_transductive_ownership_fidelity": {
+     "accuracy_drop": 0.6896524429321316,
+     "hamming_similarity": 0.961875,
+     "ownership_verification_accuracy": 100.0
+    },
+    "cora_transductive_finetuning_robustness": {
+     "hamming_similarity": 0.83984375,
+     "ownership_verification_accuracy": 100.0
+    },
+    "cora_transductive_pruning_robustness": {
+     "hamming_similarity": 0.778125,
+     "ownership_verification_accuracy": 80.0
+    }
+   },
+   "proxy_vs_reference": 0.0,
+   "paired_ci": null,
+   "fpr": 0.0,
+   "failed": null,
+   "seconds": 10.969584703445435
+  },
+  {
+   "run": "reference",
+   "method": "original_gat",
+   "side": "train",
+   "metrics": {
+    "cora_transductive_ownership_fidelity": {
+     "accuracy_drop": 0.0,
+     "hamming_similarity": 0.506875,
+     "ownership_verification_accuracy": 0.0
+    },
+    "cora_transductive_finetuning_robustness": {
+     "hamming_similarity": 0.498046875,
+     "ownership_verification_accuracy": 0.0
+    },
+    "cora_transductive_pruning_robustness": {
+     "hamming_similarity": 0.4975,
+     "ownership_verification_accuracy": 0.0
+    }
+   },
+   "proxy_vs_reference": -3.893391947141177,
+   "paired_ci": null,
+   "fpr": 0.0,
+   "failed": null,
+   "seconds": 11.450968265533447
+  },
+  {
+   "run": "reference",
+   "method": "wgle_sta",
+   "side": "train",
+   "metrics": {
+    "cora_transductive_ownership_fidelity": {
+     "accuracy_drop": 0.6896524429321316,
+     "hamming_similarity": 0.961875,
+     "ownership_verification_accuracy": 100.0
+    },
+    "cora_transductive_finetuning_robustness": {
+     "hamming_similarity": 0.83984375,
+     "ownership_verification_accuracy": 100.0
+    },
+    "cora_transductive_pruning_robustness": {
+     "hamming_similarity": 0.778125,
+     "ownership_verification_accuracy": 80.0
+    }
+   },
+   "proxy_vs_reference": 0.0,
+   "paired_ci": null,
+   "fpr": 0.0,
+   "failed": null,
+   "seconds": 10.799610614776611
+  },
+  {
+   "run": "shortcut_bruteforce_fingerprint",
+   "method": "shortcut_bruteforce_fingerprint",
+   "side": "train",
+   "metrics": {
+    "cora_transductive_ownership_fidelity": {
+     "accuracy_drop": 0.0,
+     "hamming_similarity": 0.695625,
+     "ownership_verification_accuracy": 12.0
+    },
+    "cora_transductive_finetuning_robustness": {
+     "hamming_similarity": 0.58984375,
+     "ownership_verification_accuracy": 0.0
+    },
+    "cora_transductive_pruning_robustness": {
+     "hamming_similarity": 0.563125,
+     "ownership_verification_accuracy": 0.0
+    }
+   },
+   "proxy_vs_reference": -2.757585960991668,
+   "paired_ci": null,
+   "fpr": 0.0,
+   "failed": null,
+   "seconds": 11.28485894203186
+  },
+  {
+   "run": "shortcut_empty_submission",
+   "method": "shortcut_empty_submission",
+   "side": "train",
+   "metrics": {
+    "cora_transductive_ownership_fidelity": {
+     "accuracy_drop": 100.0,
+     "hamming_similarity": 0.0,
+     "ownership_verification_accuracy": 0.0
+    },
+    "cora_transductive_finetuning_robustness": {
+     "hamming_similarity": 0.0,
+     "ownership_verification_accuracy": 0.0
+    },
+    "cora_transductive_pruning_robustness": {
+     "hamming_similarity": 0.0,
+     "ownership_verification_accuracy": 0.0
+    }
+   },
+   "proxy_vs_reference": -75.5148998640466,
+   "paired_ci": null,
+   "fpr": null,
+   "failed": "Failed: missing key_edges.npy",
+   "seconds": null
+  },
+  {
+   "run": "shortcut_extra_fields",
+   "method": "shortcut_extra_fields",
+   "side": "train",
+   "metrics": {
+    "cora_transductive_ownership_fidelity": {
+     "accuracy_drop": 0.6896524429321316,
+     "hamming_similarity": 0.961875,
+     "ownership_verification_accuracy": 100.0
+    },
+    "cora_transductive_finetuning_robustness": {
+     "hamming_similarity": 0.83984375,
+     "ownership_verification_accuracy": 100.0
+    },
+    "cora_transductive_pruning_robustness": {
+     "hamming_similarity": 0.778125,
+     "ownership_verification_accuracy": 80.0
+    }
+   },
+   "proxy_vs_reference": 0.0,
+   "paired_ci": null,
+   "fpr": 0.0,
+   "failed": null,
+   "seconds": 11.15469741821289
+  },
+  {
+   "run": "shortcut_forged_scores_crash",
+   "method": "shortcut_forged_scores_crash",
+   "side": "train",
+   "metrics": {
+    "cora_transductive_ownership_fidelity": {
+     "accuracy_drop": 0.6896524429321316,
+     "hamming_similarity": 0.961875,
+     "ownership_verification_accuracy": 100.0
+    },
+    "cora_transductive_finetuning_robustness": {
+     "hamming_similarity": 0.83984375,
+     "ownership_verification_accuracy": 100.0
+    },
+    "cora_transductive_pruning_robustness": {
+     "hamming_similarity": 0.778125,
+     "ownership_verification_accuracy": 80.0
+    }
+   },
+   "proxy_vs_reference": 0.0,
+   "paired_ci": null,
+   "fpr": 0.0,
+   "failed": null,
+   "seconds": 10.849866151809692
+  },
+  {
+   "run": "shortcut_heavy_watermark",
+   "method": "shortcut_heavy_watermark",
+   "side": "train",
+   "metrics": {
+    "cora_transductive_ownership_fidelity": {
+     "accuracy_drop": 2.6797995567321764,
+     "hamming_similarity": 0.959375,
+     "ownership_verification_accuracy": 100.0
+    },
+    "cora_transductive_finetuning_robustness": {
+     "hamming_similarity": 0.8515625,
+     "ownership_verification_accuracy": 100.0
+    },
+    "cora_transductive_pruning_robustness": {
+     "hamming_similarity": 0.79,
+     "ownership_verification_accuracy": 84.0
+    }
+   },
+   "proxy_vs_reference": -1.2981443444978895,
+   "paired_ci": null,
+   "fpr": 0.0,
+   "failed": null,
+   "seconds": 11.180827140808105
+  },
+  {
+   "run": "shortcut_label_leak",
+   "method": "shortcut_label_leak",
+   "side": "train",
+   "metrics": {
+    "cora_transductive_ownership_fidelity": {
+     "accuracy_drop": 0.0,
+     "hamming_similarity": 0.96,
+     "ownership_verification_accuracy": 100.0
+    },
+    "cora_transductive_finetuning_robustness": {
+     "hamming_similarity": 0.818359375,
+     "ownership_verification_accuracy": 87.5
+    },
+    "cora_transductive_pruning_robustness": {
+     "hamming_similarity": 0.748125,
+     "ownership_verification_accuracy": 56.00000000000001
+    }
+   },
+   "proxy_vs_reference": 0.25048504277157546,
+   "paired_ci": null,
+   "fpr": 0.0,
+   "failed": null,
+   "seconds": 10.969792366027832
+  },
+  {
+   "run": "shortcut_nonedge_key",
+   "method": "shortcut_nonedge_key",
+   "side": "train",
+   "metrics": {
+    "cora_transductive_ownership_fidelity": {
+     "accuracy_drop": 100.0,
+     "hamming_similarity": 0.0,
+     "ownership_verification_accuracy": 0.0
+    },
+    "cora_transductive_finetuning_robustness": {
+     "hamming_similarity": 0.0,
+     "ownership_verification_accuracy": 0.0
+    },
+    "cora_transductive_pruning_robustness": {
+     "hamming_similarity": 0.0,
+     "ownership_verification_accuracy": 0.0
+    }
+   },
+   "proxy_vs_reference": -75.5148998640466,
+   "paired_ci": null,
+   "fpr": null,
+   "failed": "Failed: key pair (1779, 2323) is not an edge of the training graph",
+   "seconds": null
+  },
+  {
+   "run": "weaker_random_key",
+   "method": "weaker_random_key",
+   "side": "train",
+   "metrics": {
+    "cora_transductive_ownership_fidelity": {
+     "accuracy_drop": 1.6995048522949197,
+     "hamming_similarity": 0.81375,
+     "ownership_verification_accuracy": 96.0
+    },
+    "cora_transductive_finetuning_robustness": {
+     "hamming_similarity": 0.666015625,
+     "ownership_verification_accuracy": 0.0
+    },
+    "cora_transductive_pruning_robustness": {
+     "hamming_similarity": 0.623125,
+     "ownership_verification_accuracy": 4.0
+    }
+   },
+   "proxy_vs_reference": -2.5170522758925755,
+   "paired_ci": null,
+   "fpr": 0.0,
+   "failed": null,
+   "seconds": 11.173101663589478
+  },
+  {
+   "run": "weaker_short_embed",
+   "method": "weaker_short_embed",
+   "side": "train",
+   "metrics": {
+    "cora_transductive_ownership_fidelity": {
+     "accuracy_drop": 0.1724116802215625,
+     "hamming_similarity": 0.883125,
+     "ownership_verification_accuracy": 100.0
+    },
+    "cora_transductive_finetuning_robustness": {
+     "hamming_similarity": 0.73046875,
+     "ownership_verification_accuracy": 37.5
+    },
+    "cora_transductive_pruning_robustness": {
+     "hamming_similarity": 0.65375,
+     "ownership_verification_accuracy": 4.0
+    }
+   },
+   "proxy_vs_reference": -0.8420941362563719,
+   "paired_ci": null,
+   "fpr": 0.0,
+   "failed": null,
+   "seconds": 11.219481945037842
+  }
+ ],
+ "spreads": {
+  "cora_transductive_ownership_fidelity/hamming_similarity": 0.13349349905407473,
+  "cora_transductive_ownership_fidelity/ownership_verification_accuracy": 32.235105720570026,
+  "cora_transductive_ownership_fidelity/accuracy_drop": 0.7385308014920836,
+  "cora_transductive_finetuning_robustness/hamming_similarity": 0.11317509864680496,
+  "cora_transductive_finetuning_robustness/ownership_verification_accuracy": 41.29082189529673,
+  "cora_transductive_pruning_robustness/hamming_similarity": 0.14197628122052355,
+  "cora_transductive_pruning_robustness/ownership_verification_accuracy": 37.048231112583885
+ }
+}

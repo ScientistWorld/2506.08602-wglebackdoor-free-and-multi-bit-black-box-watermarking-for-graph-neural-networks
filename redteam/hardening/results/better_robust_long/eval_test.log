@@ -1,0 +1,3 @@
+[test-eval] better_robust_long: ok in 17.2s on cuda
+{"cora_transductive_finetuning_robustness": {"hamming_similarity": 0.8424479166666666, "ownership_verification_accuracy": 100.0}, "cora_transductive_ownership_fidelity": {"accuracy_drop": 1.4145115613937387, "hamming_similarity": 0.993125, "ownership_verification_accuracy": 100.0}, "cora_transductive_pruning_robustness": {"hamming_similarity": 0.99, "ownership_verification_accuracy": 100.0}}
+[test-eval] wrote redteam/hardening/results/better_robust_long/scores_test.json (1 method(s))
