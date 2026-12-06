@@ -4,6 +4,11 @@
 
 ## Progress Log
 
+### [2026-12-06] - core_claim (iteration 11, hardening)
+- Rebuilt the gym around a weights-only submission (shared 64-edge key + 50 protected GATs, one per registered identifier) scored by evaluator-owned references; paper settings restored (GAT 800/200/50, paper training and embedding recipe, deduplicated Cora edges, no test-label checkpoint selection).
+- Hidden-test reference: HMS 0.9575, OVA 100%, prediction change 5.9% (accuracy 82.21% vs 82.90% original; paper 78.67% vs 82.14%), FPR 0; fine-tuning HMS 0.842 / OVA 100%; 70% pruning HMS 0.767 / OVA 72% (paper 81.6% / 50%).
+- Better variants beat the reference beyond paired noise, weaker variants and all major shortcuts score below it (see HARDENING.md).
+
 ### [2026-06-06 13:05] - core_claim
 - Final verification retained `core_claim`: the validator passes for the saved core Cora ownership-verification scores, and manual audit confirmed evaluator/method separation.
 - Scored-target documentation now matches the single validated `scores.json` experiment; robustness remains documented future work rather than a claimed scored result.

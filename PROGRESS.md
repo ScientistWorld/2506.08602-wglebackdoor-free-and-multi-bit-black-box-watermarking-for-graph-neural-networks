@@ -1,5 +1,7 @@
 # Progress
 
+> **Iteration 11 (hardening):** the evaluation interface, fixtures and reference changed; see `HARDENING.md` for the current gym and `briefing/evaluation.md` for the submission format. Entries below describe earlier iterations.
+
 ## What Works
 
 - Continuation audit confirmed the method implementation is an actual WGLE S.T.A. reproduction rather than a surrogate: it computes LDDE, selects cross-label near-zero LDDE carrier edges, embeds a random multi-bit sign string through task-plus-watermark fine-tuning, and extracts the watermark from black-box posterior outputs.

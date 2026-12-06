@@ -2,15 +2,27 @@
 
 ## Research Problem
 
-The benchmark concerns black-box ownership verification for node-level GNNs. The goal is to identify copied protected models while preserving primary node-classification behavior and avoiding false claims against independently trained models.
+Black-box, multi-bit ownership verification for node-level GNNs: many protected copies of one
+original model, each readable through the same fixed query graph and key, with no false
+accusations of independently trained models and minimal change to task behaviour.
+
+## Where improvement is possible
+
+- Identifier recovery is not perfect (reference HMS 0.9575 on clean models).
+- Robustness: after adversary fine-tuning the reference keeps HMS 0.842, after 70% magnitude
+  pruning HMS 0.767 with only 72% of models verified.
+- Fidelity: the reference changes the predicted class of 5.9% of held-out nodes.
+Better key selection, embedding objectives, robustness-aware training and fidelity-preserving
+training are all in scope.
 
 ## Core Contribution Scope
 
-Work must stay within backdoor-free or low-risk black-box ownership verification for GNNs using graph/query behavior. Improvements should address identifier reliability, false-positive control, task fidelity, or multi-bit capacity in this problem setting.
+Trigger-free black-box ownership verification for GNNs read from the model's posteriors on the
+fixed Cora graph, under the fixed architecture, identifiers, key size, threshold and attacks.
 
 ## Out of Bounds
 
-- Switching to white-box parameter inspection as the main verification channel.
-- Using backdoor trigger misclassification as the protected signal.
-- Changing the benchmark into a different graph task, such as graph-level classification.
-- Improving scores by adding external data or changing the test split rather than improving the verification method.
+- White-box verification (inspecting weights) as the verification channel.
+- Backdoor triggers (modified features or injected nodes/edges) as the protected signal.
+- Using labels of non-training nodes, external data, or modifying the evaluator, the identifiers,
+  the threshold or the attacks.

@@ -1,22 +1,18 @@
-# Train/Test Evaluation Design Notes
+# Train/Test Evaluation Design Notes (current as of iteration 11)
 
-## Checked
-
-- Reviewed `scripts/evaluate_train.sh` and `scripts/evaluate_test.sh` side by side. The train script calls `eval/train/evaluate.py` and writes `scoring/scores_train.json`; the test script calls `eval/test/evaluate.py` and writes `scoring/scores_test.json`.
-- Checked that the split evaluators read the method artifact (`*_prob` arrays in `outputs/wgle_sta_cora/artifacts.npz`) instead of regenerating the paper method inline. Future methods can be scored by adding probability arrays with names ending in `_prob`.
-- Grepped for train/test cross-imports and paper-agreement metric names. No cross-import path or paper-fit metric was found in the split evaluators.
-- Confirmed `scoring/scores_train.json` and `scoring/scores_test.json` do not exist.
-- Ran `bash -n` on both split wrapper scripts only.
-
-## Changed
-
-- Added `balanced_test_accuracy` and `balanced_accuracy_drop` to both train and test slices. These make utility harder to game through class imbalance while preserving the existing node/test-mask split.
-- Added `ownership_hamming_gap`, computed as protected-model watermark similarity minus the strongest non-owner similarity on the same slice. This rewards separation from non-owner baselines instead of only crossing the binary ownership threshold.
-- Tightened `false_positive_rate` so candidate methods are penalized if either non-owner reference model crosses the ownership threshold, not only the independently trained model.
-- Added required `description` fields for every nonzero metric in `scoring/reference.json` and added schema entries for the new metrics.
-
-## Runtime Concerns for Next Iteration
-
-- The split is still a single-graph Cora benchmark, so train/test slices are necessarily small. The held-out key-bit split plus class-stratified test-node split should expose narrow tuning, but runner validation should watch for saturation at 100% ownership verification on both slices.
-- The artifact contract requires `original_prob` and `independent_prob` for fidelity and false-positive constraints. A future method that only emits its candidate probabilities will fail evaluation unless it also carries these reference arrays forward.
-- I did not execute the Python evaluators or generate scores in this iteration, per instruction. The runner should verify the newly emitted metric keys appear in both `scores_train.json` and `scores_test.json`.
+- Submission = `outputs/<method>/key_edges.npy` (one shared 64-edge key of the training graph) +
+  `models/wm_000..049.pt` (state_dicts of the fixed GAT in `data/gat.py`, one per registered
+  identifier in `data/watermarks.json`). Both evaluators score every subdirectory of `outputs/`
+  and recompute everything from the weights.
+- `eval/train/` (visible): 25 fixed models of the 50 (8 fine-tuned), fidelity on adversary-graph
+  nodes, 20 visible independent GATs. Writes `scoring/scores_train.json` (and `scores.json` via
+  `scripts/evaluate.sh`).
+- `eval/test/` (hidden): all 50 models, held-out test nodes, 30 hidden independent GATs, a hidden
+  subset of 12 models for the fine-tuning attack. Writes `scoring/scores_test.json`; deletes any
+  previous file first.
+- Each side keeps its own `reference_data.npz` (graph, split, labels, identifiers, the fixed
+  original's accuracy and predictions, independent models' posteriors clean / fine-tuned /
+  pruned), built by its own `build_reference.py`; the two sides share no code.
+- Gates (failed run = worst values everywhere): invalid key or models, non-finite values, any
+  accepted independent model, mean accuracy drop > 6 pp.
+- Full rationale and the shortcut / variant checks: `HARDENING.md`, `redteam/hardening/`.
