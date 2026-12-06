@@ -232,3 +232,13 @@ tmp/
 protocol.md
 *.egg-info
 core.[0-9]*
+
+# Gym fixtures that ARE committed (small, agent-built, not re-fetchable): the fixed original
+# model and each evaluator's reference data.
+!data/original_gat.pt
+!eval/train/reference_data.npz
+!eval/test/reference_data.npz
+# Hardening runs: keep scores/logs, never model files or hidden-test per-model details.
+redteam/hardening/results/**/outputs/
+redteam/hardening/results/**/details_test.json
+redteam/hardening/results/cpu_timing/details_cpu.json

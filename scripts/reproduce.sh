@@ -1,21 +1,12 @@
 #!/bin/bash
-# Reproduce the paper's results end-to-end.
-#
-# This script runs inside the compute container and should call
-# scripts/baseline.sh and scripts/method.sh to run baselines and
-# the paper's method, each of which calls scripts/evaluate.sh.
-#
-# Assumes:
-#   - Container is built (environment/container.sif)
-#   - Data and models are downloaded (via scripts/download.sh)
-#   - Working directory is /home/user
-#
-# This is the "gold standard" reproduction — 
-# You do not need to run this, but keep this in good shape
-# so other agents can easily run a full loop of reproduction and get the paper's numbers.
-
+# Reproduce the reference end to end (inside the compute container, after scripts/download.sh):
+# the paper's method and the no-watermark baseline, then the train and hidden-test evaluators.
+# The fixed fixtures (data/original_gat.pt, data/watermarks.json, eval/*/reference_data.npz) are
+# committed; data/build_original.py and eval/*/build_reference.py document how they were built.
 set -euo pipefail
-
 cd /home/user
-
 bash scripts/method.sh
+bash scripts/baseline.sh
+bash scripts/evaluate_train.sh
+bash scripts/evaluate_test.sh
+bash scripts/evaluate.sh

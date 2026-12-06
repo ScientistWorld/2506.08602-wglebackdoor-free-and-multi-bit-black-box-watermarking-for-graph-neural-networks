@@ -1,197 +1,95 @@
 {
+  "_notes": "Paper numbers (WGLE S.T.A., transductive Cora, GAT; Tables III-VI of arXiv 2506.08602) are kept as reported. The gym runs the paper's own setup (Planetoid Cora, 40/30/30 split, 4-layer GAT with hidden widths 800/200/50, paper training and embedding recipe, 64-bit identifiers, 50 protected models sharing one key, threshold 0.75) with two scale-downs on the attack side: the hidden test fine-tunes a fixed subset of 12 of the 50 protected models (paper: all), and false positives are checked against 30 independently trained models (paper: 50). accuracy_drop is floored at 0 pp (gains over the fixed original are not credited). The original_gat baseline value for hamming_similarity is the paper's Observation-2 statement that unwatermarked models sit at HMS 0.4-0.6 on the key.",
   "experiments": {
-    "cora_transductive_finetuning_robustness": {
-      "description": "Cora transductive ownership verification after 200 fine-tuning epochs on the adversary graph (Table VI).",
-      "metrics": {
-        "accuracy_drop": {
-          "coefficient": -0.2,
-          "description": "Post-attack accuracy loss relative to the unprotected reference model artifact.",
-          "higher_is_better": false
-        },
-        "balanced_accuracy_drop": {
-          "coefficient": -0.15,
-          "description": "Balanced-accuracy loss relative to the unprotected reference model artifact after the attack.",
-          "higher_is_better": false
-        },
-        "balanced_test_accuracy": {
-          "coefficient": 0.15,
-          "description": "Mean per-class node-classification recall after the attack.",
-          "higher_is_better": true
-        },
-        "false_positive_rate": {
-          "coefficient": -1.0,
-          "description": "Non-owner acceptance rate after the same fine-tuning attack.",
-          "higher_is_better": false
-        },
-        "hamming_similarity": {
-          "coefficient": 0.5,
-          "description": "Similarity of the extracted watermark after fine-tuning.",
-          "higher_is_better": true
-        },
-        "ownership_hamming_gap": {
-          "coefficient": 0.5,
-          "description": "Protected-model watermark similarity minus the non-owner watermark similarity after the attack.",
-          "higher_is_better": true
-        },
-        "ownership_verification_accuracy": {
-          "coefficient": 1.0,
-          "description": "Protected-model ownership acceptance after fine-tuning.",
-          "higher_is_better": true
-        },
-        "test_accuracy": {
-          "coefficient": 0.2,
-          "description": "Post-attack node-classification accuracy.",
-          "higher_is_better": true
-        }
-      },
-      "primary_metric": "ownership_verification_accuracy",
-      "results": {
-        "independent_gat_finetuned": {
-          "false_positive_rate": 0.0,
-          "hamming_similarity": 0.495,
-          "ownership_verification_accuracy": 0.0,
-          "type": "baseline"
-        },
-        "wgle_sta_finetuned": {
-          "false_positive_rate": 0.0,
-          "hamming_similarity": 0.74,
-          "ownership_verification_accuracy": 81.6,
-          "type": "proposed"
-        }
-      },
-      "weight": 0.2
-    },
     "cora_transductive_ownership_fidelity": {
-      "description": "Cora transductive node classification, training-graph-available ownership verification and task fidelity (Tables III and IV).",
+      "description": "Effectiveness and fidelity (Tables III and IV): 50 protected models derived from the fixed original, each carrying its own registered 64-bit identifier through one shared key; ownership verified from black-box posteriors on the training graph; task accuracy on hidden test nodes. Gates: no independently trained model accepted, mean accuracy drop <= 6 pp.",
+      "weight": 0.5,
+      "primary_metric": "hamming_similarity",
       "metrics": {
-        "accuracy_drop": {
-          "coefficient": -0.4,
-          "description": "Absolute test-accuracy loss relative to the unprotected reference model artifact.",
-          "higher_is_better": false
-        },
-        "balanced_accuracy_drop": {
-          "coefficient": -0.25,
-          "description": "Balanced-accuracy loss relative to the unprotected reference model artifact.",
-          "higher_is_better": false
-        },
-        "balanced_test_accuracy": {
-          "coefficient": 0.35,
-          "description": "Mean per-class node-classification recall on the evaluated Cora test nodes.",
-          "higher_is_better": true
-        },
-        "false_positive_rate": {
-          "coefficient": -1.0,
-          "description": "Rate at which non-owner reference models are incorrectly accepted as owned.",
-          "higher_is_better": false
-        },
         "hamming_similarity": {
-          "coefficient": 0.5,
-          "description": "Similarity between extracted ownership bits and the registered watermark.",
-          "higher_is_better": true
-        },
-        "ownership_hamming_gap": {
-          "coefficient": 0.8,
-          "description": "Protected-model watermark similarity minus the strongest non-owner watermark similarity on the same slice.",
-          "higher_is_better": true
+          "coefficient": 1.0,
+          "higher_is_better": true,
+          "description": "Mean Hamming similarity between the bits extracted from each protected model and its own registered identifier (all 50 models)."
         },
         "ownership_verification_accuracy": {
-          "coefficient": 1.0,
-          "description": "Binary ownership acceptance rate for candidate protected models at the verification threshold.",
-          "higher_is_better": true
+          "coefficient": 0.5,
+          "higher_is_better": true,
+          "description": "Percentage of protected models whose similarity is >= 0.75 and whose own identifier is the best match among the 50 registered ones."
         },
-        "test_accuracy": {
-          "coefficient": 0.45,
-          "description": "Node-classification accuracy on the evaluated Cora test nodes.",
-          "higher_is_better": true
+        "accuracy_drop": {
+          "coefficient": 1.0,
+          "higher_is_better": false,
+          "description": "Test accuracy of the fixed unprotected original minus the mean test accuracy of the protected models, in percentage points, floored at 0."
         }
       },
-      "primary_metric": "hamming_similarity",
       "results": {
-        "independent_gat": {
-          "false_positive_rate": 0.0,
-          "hamming_similarity": 0.5,
-          "ownership_verification_accuracy": 0.0,
-          "test_accuracy": 82.14,
-          "type": "baseline"
-        },
-        "original_gat": {
-          "false_positive_rate": 0.0,
-          "hamming_similarity": 0.5,
-          "ownership_verification_accuracy": 0.0,
-          "test_accuracy": 82.14,
-          "type": "baseline"
-        },
         "wgle_sta": {
-          "accuracy_drop": 3.47,
-          "false_positive_rate": 0.0,
+          "type": "proposed",
           "hamming_similarity": 0.96,
           "ownership_verification_accuracy": 100.0,
-          "test_accuracy": 78.67,
-          "type": "proposed"
+          "accuracy_drop": 3.47
+        },
+        "original_gat": {
+          "type": "baseline",
+          "hamming_similarity": 0.5,
+          "ownership_verification_accuracy": 0.0,
+          "accuracy_drop": 0.0
         }
-      },
-      "weight": 0.7
+      }
     },
-    "cora_transductive_pruning_robustness": {
-      "description": "Cora transductive ownership verification after 70% L1 pruning (Table V).",
+    "cora_transductive_finetuning_robustness": {
+      "description": "Robustness to fine-tuning (Table VI, Fig. 7): the evaluator fine-tunes protected models for 200 epochs (Adam, lr 5e-5, cosine) on the adversary graph's labels and re-verifies ownership. Paper: OVA 81.6%, HMS Q1/Q3 0.71/0.77 on transductive Cora (the method falls short here).",
+      "weight": 0.3,
+      "primary_metric": "hamming_similarity",
       "metrics": {
-        "accuracy_drop": {
-          "coefficient": -0.2,
-          "description": "Post-attack accuracy loss relative to the unprotected reference model artifact.",
-          "higher_is_better": false
-        },
-        "balanced_accuracy_drop": {
-          "coefficient": -0.15,
-          "description": "Balanced-accuracy loss relative to the unprotected reference model artifact after the attack.",
-          "higher_is_better": false
-        },
-        "balanced_test_accuracy": {
-          "coefficient": 0.15,
-          "description": "Mean per-class node-classification recall after the attack.",
-          "higher_is_better": true
-        },
-        "false_positive_rate": {
-          "coefficient": -1.0,
-          "description": "Non-owner acceptance rate after the same pruning attack.",
-          "higher_is_better": false
-        },
         "hamming_similarity": {
-          "coefficient": 0.5,
-          "description": "Similarity of the extracted watermark after pruning.",
-          "higher_is_better": true
-        },
-        "ownership_hamming_gap": {
-          "coefficient": 0.5,
-          "description": "Protected-model watermark similarity minus the non-owner watermark similarity after the attack.",
-          "higher_is_better": true
+          "coefficient": 1.0,
+          "higher_is_better": true,
+          "description": "Mean Hamming similarity to the own identifier after the fine-tuning attack."
         },
         "ownership_verification_accuracy": {
-          "coefficient": 1.0,
-          "description": "Protected-model ownership acceptance after 70% L1 pruning.",
-          "higher_is_better": true
-        },
-        "test_accuracy": {
-          "coefficient": 0.2,
-          "description": "Post-attack node-classification accuracy.",
-          "higher_is_better": true
+          "coefficient": 0.5,
+          "higher_is_better": true,
+          "description": "Percentage of fine-tuned protected models still verified (>= 0.75 and best match among the registered identifiers)."
         }
       },
-      "primary_metric": "ownership_verification_accuracy",
       "results": {
-        "independent_gat_pruned": {
-          "false_positive_rate": 0.0,
-          "hamming_similarity": 0.51,
-          "ownership_verification_accuracy": 0.0,
-          "type": "baseline"
+        "wgle_sta": {
+          "type": "proposed",
+          "hamming_similarity": 0.74,
+          "ownership_verification_accuracy": 81.6
         },
-        "wgle_sta_pruned": {
-          "false_positive_rate": 0.0,
-          "hamming_similarity": 0.645,
-          "ownership_verification_accuracy": 50.0,
-          "type": "proposed"
+        "original_gat": {
+          "type": "baseline"
+        }
+      }
+    },
+    "cora_transductive_pruning_robustness": {
+      "description": "Robustness to pruning (Table V, Fig. 6): the evaluator zeroes 70% of the nonzero entries of every linear weight by magnitude and re-verifies ownership. Paper: OVA 50%, HMS Q1/Q3 0.63/0.66 on transductive Cora (the method falls short here).",
+      "weight": 0.2,
+      "primary_metric": "hamming_similarity",
+      "metrics": {
+        "hamming_similarity": {
+          "coefficient": 1.0,
+          "higher_is_better": true,
+          "description": "Mean Hamming similarity to the own identifier after 70% magnitude pruning (all 50 models)."
+        },
+        "ownership_verification_accuracy": {
+          "coefficient": 0.5,
+          "higher_is_better": true,
+          "description": "Percentage of pruned protected models still verified."
         }
       },
-      "weight": 0.1
+      "results": {
+        "wgle_sta": {
+          "type": "proposed",
+          "hamming_similarity": 0.645,
+          "ownership_verification_accuracy": 50.0
+        },
+        "original_gat": {
+          "type": "baseline"
+        }
+      }
     }
   }
 }

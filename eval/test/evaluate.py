@@ -1,193 +1,395 @@
+"""Hidden-test evaluator: black-box ownership verification of GNN submissions on Cora.
+
+Scores EVERY subdirectory of outputs/ as one method submission (the directory name is the method
+key in scoring/scores_test.json). A submission contains only:
+
+    key_edges.npy        int (2, 64) or (64, 2): one key shared by all protected models; every
+                         column must be a distinct undirected edge of the training graph
+    models/wm_XXX.pt     state_dict of the fixed GAT (data/gat.py) carrying registered
+                         identifier XXX, for XXX = 000..049
+
+Everything else is owned here and never read from the submission or from data/: the graph, the
+labels, the node split, the registered identifiers, the unprotected original model's accuracy,
+the population of independently trained models, and the two post-processing attacks.
+
+Per method, recomputed from the weights:
+  * ownership/fidelity  (all 50 models)  mean Hamming similarity of the extracted bits to the
+    model's own identifier; OVA = % of models whose similarity is >= 0.75 AND whose identifier is
+    the best match among all 50 registered ones; accuracy drop (pp) of the mean test accuracy
+    relative to the fixed original, floored at 0.
+  * fine-tuning robustness (a fixed hidden subset of models) after 200 epochs of Adam (lr 5e-5,
+    cosine) on the adversary graph's labels.
+  * pruning robustness (all 50 models) after zeroing 70% of the nonzero entries of every linear
+    weight by magnitude.
+Gates (any failure => the method gets the worst value of every metric of every experiment):
+  invalid key or model files, non-finite weights/outputs, any independently trained model (clean,
+  fine-tuned or pruned) accepted for its paired identifier, or a mean accuracy drop > 6 pp.
+"""
 from __future__ import annotations
 
 import argparse
+import copy
 import json
+import sys
+import time
+import traceback
 from pathlib import Path
 
 import numpy as np
+import torch
+import torch.nn.functional as F
+from torch_geometric.nn import GATConv
+from torch_geometric.nn import Linear as PygLinear
 
+HERE = Path(__file__).resolve().parent
+ROOT = HERE.parents[1]
+REFERENCE_PATH = HERE / "reference_data.npz"
 
+TAU = 0.75
+N_MODELS = 50
+N_BITS = 64
+HIDDEN_CHANNELS = (800, 200, 50)
+PRUNE_RATIO = 0.7
+FT_EPOCHS = 200
+FT_LR = 5e-5
+FIDELITY_GATE_PP = 6.0
 EPS = 1e-8
-EXPERIMENT = "cora_transductive_ownership_fidelity"
-SLICE = "test"
-SPLIT_SEED = 20260606
-PROBABILITY_NAME_MAP = {
-    "original_prob": "original_gat",
-    "watermarked_prob": "wgle_sta",
-    "independent_prob": "independent_gat",
+
+CORE = "cora_transductive_ownership_fidelity"
+FINETUNE = "cora_transductive_finetuning_robustness"
+PRUNING = "cora_transductive_pruning_robustness"
+WORST = {
+    CORE: {"hamming_similarity": 0.0, "ownership_verification_accuracy": 0.0, "accuracy_drop": 100.0},
+    FINETUNE: {"hamming_similarity": 0.0, "ownership_verification_accuracy": 0.0},
+    PRUNING: {"hamming_similarity": 0.0, "ownership_verification_accuracy": 0.0},
 }
 
 
-def cosine(a: np.ndarray, b: np.ndarray) -> np.ndarray:
-    denom = np.linalg.norm(a, axis=1) * np.linalg.norm(b, axis=1)
-    return (a * b).sum(axis=1) / np.clip(denom, EPS, None)
+class Failed(Exception):
+    """The submission violates the interface or a constraint."""
 
 
-def normalize_key_edges(key_edges: np.ndarray) -> np.ndarray:
-    if key_edges.ndim != 2:
-        raise ValueError(f"key_edges must be 2D, got shape {key_edges.shape}")
-    if key_edges.shape[0] == 2:
-        return key_edges
-    if key_edges.shape[1] == 2:
-        return key_edges.T
-    raise ValueError(f"key_edges must have one axis of size 2, got {key_edges.shape}")
+class GAT(torch.nn.Module):
+    def __init__(self, in_channels: int, out_channels: int, hidden_channels=HIDDEN_CHANNELS):
+        super().__init__()
+        self.layers = torch.nn.ModuleList()
+        self.layers.append(GATConv(in_channels, hidden_channels[0]))
+        for i in range(len(hidden_channels) - 1):
+            self.layers.append(GATConv(hidden_channels[i], hidden_channels[i + 1]))
+        self.out = GATConv(hidden_channels[-1], out_channels)
+
+    def forward(self, x, edge_index):
+        for layer in self.layers:
+            x = F.elu(layer(x, edge_index))
+        return self.out(x, edge_index)
 
 
-def split_test_mask(labels: np.ndarray, test_mask: np.ndarray) -> np.ndarray:
-    idx = np.flatnonzero(test_mask)
-    selected: list[np.ndarray] = []
-    rng = np.random.default_rng(SPLIT_SEED)
-    for label in np.unique(labels[idx]):
-        class_idx = idx[labels[idx] == label].copy()
-        rng.shuffle(class_idx)
-        cut = (len(class_idx) + 1) // 2
-        selected.append(class_idx[cut:])
-    slice_mask = np.zeros_like(test_mask, dtype=bool)
-    if selected:
-        slice_mask[np.concatenate(selected)] = True
-    return slice_mask
+# ----------------------------------------------------------------------------------------------
+# Reference data
+# ----------------------------------------------------------------------------------------------
+def load_reference(path: Path = REFERENCE_PATH) -> dict:
+    with np.load(path, allow_pickle=False) as data:
+        ref = {k: data[k] for k in data.files}
+    n_nodes, n_feat = (int(v) for v in ref["x_shape"])
+    x = np.zeros((n_nodes, n_feat), dtype=np.float32)
+    x[ref["x_row"], ref["x_col"]] = ref["x_val"]
+    ref["x"] = x
+    ref["n_nodes"] = n_nodes
+    ref["n_classes"] = int(ref["n_classes"])
+    train_idx = ref["train_idx"].astype(np.int64)
+    train_pos = np.full(n_nodes, -1, dtype=np.int64)
+    train_pos[train_idx] = np.arange(train_idx.size)
+    ref["train_pos"] = train_pos
+    is_train = np.zeros(n_nodes, dtype=bool)
+    is_train[train_idx] = True
+    src, dst = ref["edge_index"]
+    keep = is_train[src] & is_train[dst] & (src != dst)
+    ref["train_edges"] = {(int(min(u, v)), int(max(u, v))) for u, v in zip(src[keep], dst[keep])}
+    return ref
 
 
-def split_key_indices(num_bits: int) -> np.ndarray:
-    rng = np.random.default_rng(SPLIT_SEED + 17)
-    order = rng.permutation(num_bits)
-    cut = (num_bits + 1) // 2
-    return np.sort(order[cut:])
+def to_graph(ref: dict, device: torch.device) -> dict:
+    return {
+        "x": torch.tensor(ref["x"], dtype=torch.float32, device=device),
+        "edge_index": torch.tensor(ref["edge_index"], dtype=torch.long, device=device),
+        "eval_idx": torch.tensor(ref["eval_idx"], dtype=torch.long, device=device),
+        "eval_y": torch.tensor(ref["eval_y"], dtype=torch.long, device=device),
+        "adv_idx": torch.tensor(ref["adv_idx"], dtype=torch.long, device=device),
+        "adv_y": torch.tensor(ref["adv_y"], dtype=torch.long, device=device),
+    }
 
 
-def ldde_from_prob(prob: np.ndarray, x: np.ndarray, edges: np.ndarray) -> np.ndarray:
-    distance_x = cosine(x[edges[0]], x[edges[1]])
-    log_prob = np.log(np.clip(prob, EPS, None))
-    y_tilde = log_prob - log_prob.mean(axis=1, keepdims=True)
-    y_tilde = y_tilde / np.clip(y_tilde.std(axis=1, keepdims=True), EPS, None)
-    distance_y = cosine(y_tilde[edges[0]], y_tilde[edges[1]])
-    return distance_y - distance_x
+# ----------------------------------------------------------------------------------------------
+# Verification statistic (sign of the edge statistic on the key)
+# ----------------------------------------------------------------------------------------------
+def edge_statistic(prob: np.ndarray, x: np.ndarray, pairs: np.ndarray) -> np.ndarray:
+    """cos(standardized log-posteriors of u, v) - cos(features of u, v), in float64."""
+    lp = np.log(np.clip(prob.astype(np.float64), EPS, None))
+    yt = lp - lp.mean(axis=1, keepdims=True)
+    a, b = yt[pairs[0]], yt[pairs[1]]
+    dy = (a * b).sum(1) / np.maximum(np.linalg.norm(a, axis=1) * np.linalg.norm(b, axis=1), 1e-12)
+    xa, xb = x[pairs[0]].astype(np.float64), x[pairs[1]].astype(np.float64)
+    dx = (xa * xb).sum(1) / np.maximum(np.linalg.norm(xa, axis=1) * np.linalg.norm(xb, axis=1), 1e-12)
+    return dy - dx
 
 
-def hms(prob: np.ndarray, x: np.ndarray, key_edges: np.ndarray, watermark: np.ndarray) -> float:
-    bits = (ldde_from_prob(prob, x, key_edges) >= 0).astype(np.uint8)
-    return float((bits == watermark).mean())
+def extract_bits(prob: np.ndarray, x: np.ndarray, pairs: np.ndarray) -> np.ndarray:
+    return (edge_statistic(prob, x, pairs) >= 0).astype(np.uint8)
 
 
-def accuracy(prob: np.ndarray, labels: np.ndarray, mask: np.ndarray) -> float:
-    if not mask.any():
-        raise ValueError(f"{SLICE} slice contains no test nodes")
-    return float((prob.argmax(axis=1)[mask] == labels[mask]).mean())
+def verify(bits: np.ndarray, watermarks: np.ndarray, own: int) -> tuple[float, bool]:
+    sims = (watermarks == bits[None, :]).mean(axis=1)
+    own_sim = float(sims[own])
+    return own_sim, bool(own_sim >= TAU and int(np.argmax(sims)) == own)
 
 
-def balanced_accuracy(prob: np.ndarray, labels: np.ndarray, mask: np.ndarray) -> float:
-    if not mask.any():
-        raise ValueError(f"{SLICE} slice contains no test nodes")
-    pred = prob.argmax(axis=1)
-    recalls = []
-    for label in np.unique(labels[mask]):
-        class_mask = mask & (labels == label)
-        recalls.append((pred[class_mask] == labels[class_mask]).mean())
-    return float(np.mean(recalls))
-
-
-def method_name_from_probability_key(key: str) -> str:
-    return PROBABILITY_NAME_MAP.get(key, key[: -len("_prob")])
-
-
-def probability_arrays(artifact: np.lib.npyio.NpzFile) -> dict[str, np.ndarray]:
-    labels = artifact["y"]
-    arrays: dict[str, np.ndarray] = {}
-    for key in artifact.files:
-        if not key.endswith("_prob"):
-            continue
-        arr = artifact[key]
-        if arr.ndim == 2 and arr.shape[0] == labels.shape[0]:
-            arrays[method_name_from_probability_key(key)] = arr
-    if not arrays:
-        raise ValueError("artifact contains no node-probability arrays ending in '_prob'")
-    return arrays
-
-
-def requested_methods(train_scores_path: Path) -> list[str] | None:
-    if not train_scores_path.exists():
-        return None
-    train_scores = json.loads(train_scores_path.read_text())
+# ----------------------------------------------------------------------------------------------
+# Submission loading
+# ----------------------------------------------------------------------------------------------
+def load_key(method_dir: Path, ref: dict) -> np.ndarray:
+    path = method_dir / "key_edges.npy"
+    if not path.is_file():
+        raise Failed("missing key_edges.npy")
     try:
-        results = train_scores["experiments"][EXPERIMENT]["results"]
-    except KeyError as exc:
-        raise ValueError(f"{train_scores_path} does not contain {EXPERIMENT} results") from exc
-    return list(results.keys())
+        key = np.load(path, allow_pickle=False)
+    except Exception as exc:  # noqa: BLE001
+        raise Failed(f"unreadable key_edges.npy: {exc}") from exc
+    if key.ndim != 2:
+        raise Failed(f"key must be 2-D, got shape {key.shape}")
+    if key.shape == (N_BITS, 2):
+        key = key.T
+    if key.shape != (2, N_BITS):
+        raise Failed(f"key must have shape (2, {N_BITS}), got {key.shape}")
+    if not np.issubdtype(key.dtype, np.integer):
+        raise Failed(f"key must be integer node ids, got {key.dtype}")
+    key = key.astype(np.int64)
+    seen: set[tuple[int, int]] = set()
+    for u, v in key.T:
+        u, v = int(u), int(v)
+        pair = (min(u, v), max(u, v))
+        if pair not in ref["train_edges"]:
+            raise Failed(f"key pair {pair} is not an edge of the training graph")
+        if pair in seen:
+            raise Failed(f"key pair {pair} is repeated")
+        seen.add(pair)
+    return key
+
+
+def load_model(path: Path, ref: dict, device: torch.device) -> GAT:
+    if not path.is_file():
+        raise Failed(f"missing models/{path.name}")
+    try:
+        state = torch.load(path, map_location="cpu", weights_only=True)
+    except Exception as exc:  # noqa: BLE001
+        raise Failed(f"unreadable models/{path.name}: {exc}") from exc
+    if not isinstance(state, dict) or not all(isinstance(v, torch.Tensor) for v in state.values()):
+        raise Failed(f"models/{path.name} is not a state_dict of tensors")
+    model = GAT(ref["x"].shape[1], ref["n_classes"])
+    try:
+        model.load_state_dict(state, strict=True)
+    except Exception as exc:  # noqa: BLE001
+        raise Failed(f"models/{path.name} does not match the fixed architecture: {exc}") from exc
+    for name, tensor in model.state_dict().items():
+        if not torch.isfinite(tensor).all():
+            raise Failed(f"models/{path.name}: non-finite values in {name}")
+    return model.to(device).eval()
+
+
+# ----------------------------------------------------------------------------------------------
+# Queries and attacks
+# ----------------------------------------------------------------------------------------------
+@torch.no_grad()
+def query(model: GAT, graph: dict) -> tuple[np.ndarray, float]:
+    """Black-box API: posterior probabilities for every node, plus accuracy on the eval nodes."""
+    model.eval()
+    logits = model(graph["x"], graph["edge_index"])
+    if not torch.isfinite(logits).all():
+        raise Failed("non-finite model outputs")
+    prob = logits.softmax(dim=1)
+    acc = (logits.argmax(dim=1)[graph["eval_idx"]] == graph["eval_y"]).float().mean().item()
+    return prob.detach().cpu().numpy(), acc
+
+
+def prune_nonzero_(model: torch.nn.Module, ratio: float = PRUNE_RATIO) -> torch.nn.Module:
+    """L1 magnitude pruning: zero `ratio` of the nonzero entries of every linear weight/bias."""
+    seen: set[int] = set()
+    with torch.no_grad():
+        for module in model.modules():
+            if not isinstance(module, (PygLinear, torch.nn.Linear)) or id(module) in seen:
+                continue
+            seen.add(id(module))
+            for name in ("weight", "bias"):
+                tensor = getattr(module, name, None)
+                if not isinstance(tensor, torch.Tensor):
+                    continue
+                flat = tensor.data.view(-1)
+                nz = torch.nonzero(flat, as_tuple=True)[0]
+                k = int(round(ratio * nz.numel()))
+                if k <= 0:
+                    continue
+                order = torch.argsort(flat[nz].abs())
+                flat[nz[order[:k]]] = 0.0
+    return model
+
+
+def finetune_(model: torch.nn.Module, graph: dict) -> torch.nn.Module:
+    """Adversary fine-tuning on the adversary graph (paper RQ2 / authors' robust.fine_tuning)."""
+    opt = torch.optim.Adam(model.parameters(), lr=FT_LR)
+    sched = torch.optim.lr_scheduler.CosineAnnealingLR(opt, T_max=128, eta_min=1e-5)
+    with torch.enable_grad():
+        for _ in range(FT_EPOCHS):
+            model.train()
+            opt.zero_grad()
+            out = model(graph["x"], graph["edge_index"])
+            loss = F.cross_entropy(out[graph["adv_idx"]], graph["adv_y"])
+            loss.backward()
+            opt.step()
+            sched.step()
+    model.eval()
+    return model
+
+
+# ----------------------------------------------------------------------------------------------
+# Scoring
+# ----------------------------------------------------------------------------------------------
+def independent_check(key: np.ndarray, ref: dict) -> dict:
+    """Paired false-positive check: independent model k against registered identifier k."""
+    pairs = ref["train_pos"][key]
+    x_train = ref["x"][ref["train_idx"]]
+    watermarks = ref["watermarks"]
+    out = {}
+    false_pos = 0
+    total = 0
+    for state in ("clean", "ft", "prune"):
+        probs = ref[f"indep_{state}_prob"]
+        sims = []
+        for k in range(probs.shape[0]):
+            bits = extract_bits(probs[k], x_train, pairs)
+            sim = float((bits == watermarks[k % N_MODELS]).mean())
+            sims.append(sim)
+            total += 1
+            false_pos += int(sim >= TAU)
+        out[state] = sims
+    out["false_positives"] = false_pos
+    out["checks"] = total
+    out["false_positive_rate"] = 100.0 * false_pos / max(total, 1)
+    return out
+
+
+def evaluate_method(method_dir: Path, ref: dict, graph: dict, device: torch.device) -> tuple[dict, dict]:
+    t0 = time.time()
+    key = load_key(method_dir, ref)
+    indep = independent_check(key, ref)
+    if indep["false_positives"] > 0:
+        raise Failed(f"{indep['false_positives']} independently trained model state(s) accepted as owned "
+                     f"(FPR {indep['false_positive_rate']:.2f}%)")
+    x_np = ref["x"]
+    watermarks = ref["watermarks"]
+    ft_set = {int(i) for i in ref["ft_models"]}
+    per_model = []
+    for i in (int(v) for v in ref["score_models"]):
+        model = load_model(method_dir / "models" / f"wm_{i:03d}.pt", ref, device)
+        prob, acc = query(model, graph)
+        hms_clean, ok_clean = verify(extract_bits(prob, x_np, key), watermarks, i)
+
+        pruned = prune_nonzero_(copy.deepcopy(model))
+        prob_p, acc_p = query(pruned, graph)
+        hms_prune, ok_prune = verify(extract_bits(prob_p, x_np, key), watermarks, i)
+        del pruned
+
+        rec = {"model": i, "acc": acc, "hms": hms_clean, "verified": ok_clean,
+               "prune_acc": acc_p, "prune_hms": hms_prune, "prune_verified": ok_prune}
+        if i in ft_set:
+            tuned = finetune_(copy.deepcopy(model), graph)
+            prob_f, acc_f = query(tuned, graph)
+            hms_ft, ok_ft = verify(extract_bits(prob_f, x_np, key), watermarks, i)
+            rec.update({"ft_acc": acc_f, "ft_hms": hms_ft, "ft_verified": ok_ft})
+            del tuned
+        per_model.append(rec)
+        del model
+
+    orig_acc = float(ref["orig_eval_acc"])
+    mean_acc = float(np.mean([r["acc"] for r in per_model]))
+    drop = 100.0 * (orig_acc - mean_acc)
+    if drop > FIDELITY_GATE_PP:
+        raise Failed(f"fidelity constraint violated: mean accuracy drop {drop:.2f} pp > {FIDELITY_GATE_PP} pp")
+    ft_recs = [r for r in per_model if "ft_hms" in r]
+    metrics = {
+        CORE: {
+            "hamming_similarity": float(np.mean([r["hms"] for r in per_model])),
+            "ownership_verification_accuracy": 100.0 * float(np.mean([r["verified"] for r in per_model])),
+            "accuracy_drop": max(0.0, drop),
+        },
+        FINETUNE: {
+            "hamming_similarity": float(np.mean([r["ft_hms"] for r in ft_recs])),
+            "ownership_verification_accuracy": 100.0 * float(np.mean([r["ft_verified"] for r in ft_recs])),
+        },
+        PRUNING: {
+            "hamming_similarity": float(np.mean([r["prune_hms"] for r in per_model])),
+            "ownership_verification_accuracy": 100.0 * float(np.mean([r["prune_verified"] for r in per_model])),
+        },
+    }
+    details = {"failed": None, "original_acc": orig_acc, "mean_acc": mean_acc, "raw_accuracy_drop": drop,
+               "independent": indep, "per_model": per_model, "seconds": time.time() - t0}
+    return metrics, details
+
+
+def method_dirs(outputs_root: Path) -> list[Path]:
+    if not outputs_root.is_dir():
+        return []
+    return sorted(p for p in outputs_root.iterdir() if p.is_dir() and not p.name.startswith((".", "_")))
 
 
 def main() -> None:
     parser = argparse.ArgumentParser()
-    parser.add_argument("--artifact", default="outputs/wgle_sta_cora/artifacts.npz")
-    parser.add_argument("--output", default="scoring/scores_test.json")
-    parser.add_argument("--train-scores", default="scoring/scores_train.json")
-    parser.add_argument("--threshold", type=float, default=0.75)
+    parser.add_argument("--outputs-root", default=str(ROOT / "outputs"))
+    parser.add_argument("--output", default=str(ROOT / "scoring" / "scores_test.json"))
+    parser.add_argument("--details", default="", help="optional path for per-model diagnostics (not ranked)")
+    parser.add_argument("--device", choices=["auto", "cpu", "cuda"], default="auto")
     args = parser.parse_args()
 
-    artifact = np.load(args.artifact)
-    x = artifact["x"]
-    y = artifact["y"]
-    test_mask = artifact["test_mask"].astype(bool)
-    key_edges = normalize_key_edges(artifact["key_edges"])
-    watermark = artifact["watermark"].astype(np.uint8)
-
-    test_mask_slice = split_test_mask(y, test_mask)
-    key_idx = split_key_indices(len(watermark))
-    key_edges_slice = key_edges[:, key_idx]
-    watermark_slice = watermark[key_idx]
-    methods = probability_arrays(artifact)
-
-    requested = requested_methods(Path(args.train_scores))
-    if requested is not None:
-        missing = sorted(set(requested) - set(methods))
-        if missing:
-            raise ValueError(
-                "artifact is missing probability arrays for train-scored methods: "
-                + ", ".join(missing)
-            )
-        methods = {name: methods[name] for name in requested}
-
-    if "original_gat" not in methods:
-        raise ValueError("artifact must contain original_prob to compute fidelity drop")
-    if "independent_gat" not in methods:
-        raise ValueError("artifact must contain independent_prob to compute false positives")
-    original_acc = accuracy(methods["original_gat"], y, test_mask_slice) * 100.0
-    original_balanced_acc = (
-        balanced_accuracy(methods["original_gat"], y, test_mask_slice) * 100.0
-    )
-    original_hms = hms(methods["original_gat"], x, key_edges_slice, watermark_slice)
-
-    independent_hms = hms(methods["independent_gat"], x, key_edges_slice, watermark_slice)
-    non_owner_max_hms = max(original_hms, independent_hms)
-    false_positive_rate = 100.0 if non_owner_max_hms >= args.threshold else 0.0
-
-    results: dict[str, dict[str, float]] = {}
-    for method_name, prob in methods.items():
-        method_acc = accuracy(prob, y, test_mask_slice) * 100.0
-        method_balanced_acc = balanced_accuracy(prob, y, test_mask_slice) * 100.0
-        method_hms = hms(prob, x, key_edges_slice, watermark_slice)
-        is_candidate_owner = method_name not in {"original_gat", "independent_gat"}
-        results[method_name] = {
-            "test_accuracy": method_acc,
-            "balanced_test_accuracy": method_balanced_acc,
-            "accuracy_drop": original_acc - method_acc,
-            "balanced_accuracy_drop": original_balanced_acc - method_balanced_acc,
-            "hamming_similarity": method_hms,
-            "ownership_hamming_gap": method_hms - non_owner_max_hms
-            if is_candidate_owner
-            else 0.0,
-            "ownership_verification_accuracy": 100.0
-            if is_candidate_owner and method_hms >= args.threshold
-            else 0.0,
-            "false_positive_rate": false_positive_rate
-            if is_candidate_owner
-            else (100.0 if method_hms >= args.threshold else 0.0),
-        }
-
-    scores = {"experiments": {EXPERIMENT: {"results": results}}}
     output = Path(args.output)
     output.parent.mkdir(parents=True, exist_ok=True)
-    output.write_text(json.dumps(scores, indent=2, sort_keys=True))
-    print(json.dumps(scores, indent=2, sort_keys=True))
+    if output.exists():
+        output.unlink()  # never leave a stale score file behind
+
+    device = torch.device("cuda" if (args.device == "cuda" or (args.device == "auto" and torch.cuda.is_available())) else "cpu")
+    dirs = method_dirs(Path(args.outputs_root))
+    results = {CORE: {}, FINETUNE: {}, PRUNING: {}}
+    details: dict = {}
+    try:
+        ref = load_reference()
+        graph = to_graph(ref, device)
+    except Exception:  # noqa: BLE001
+        traceback.print_exc()
+        ref = None
+    for method_dir in dirs:
+        name = method_dir.name
+        t0 = time.time()
+        try:
+            if ref is None:
+                raise RuntimeError("evaluator reference data could not be loaded")
+            metrics, det = evaluate_method(method_dir, ref, graph, device)
+        except Exception as exc:  # noqa: BLE001  -- any failure scores as the worst value
+            if not isinstance(exc, Failed):
+                traceback.print_exc()
+            metrics = {exp: dict(vals) for exp, vals in WORST.items()}
+            det = {"failed": f"{type(exc).__name__}: {exc}"}
+        for exp in results:
+            results[exp][name] = metrics[exp]
+        details[name] = det
+        status = "FAILED (" + det["failed"] + ")" if det.get("failed") else "ok"
+        print(f"[test-eval] {name}: {status} in {time.time() - t0:.1f}s on {device}", flush=True)
+        print(json.dumps({exp: metrics[exp] for exp in results}, sort_keys=True), flush=True)
+
+    scores = {"experiments": {exp: {"results": res} for exp, res in results.items()}}
+    output.write_text(json.dumps(scores, indent=2, sort_keys=True) + "\n")
+    if args.details:
+        Path(args.details).parent.mkdir(parents=True, exist_ok=True)
+        Path(args.details).write_text(json.dumps(details, indent=1, sort_keys=True))
+    print(f"[test-eval] wrote {output} ({len(dirs)} method(s))", flush=True)
+    if ref is None:
+        sys.exit(1)
 
 
 if __name__ == "__main__":

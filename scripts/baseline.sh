@@ -1,21 +1,9 @@
 #!/bin/bash
-# Run a baseline method from the paper.
-#
-# Baselines are simple reference methods the paper compares against. 
-# Implement this only if applicable, i.e. the paper has baselines.
-# You do not need to implement all baselines to begin — 
-# just enough to validate that the evaluation pipeline works 
-# and provide a reference point. You can decide to expand more baselines later.
-# Each baseline must be actually run and scored through evaluate.sh
-# so the numbers are verified, not self-reported.
-# You can decide what this baseline script should do yourself.
+# Baseline `original_gat`: no watermark (50 unmodified copies of the original model, same key
+# rule as the reference). Writes outputs/original_gat/.
 #
 # Usage:
-#   bash scripts/baseline.sh <name>
-
+#   bash scripts/baseline.sh [--output-dir outputs/<name>]
 set -euo pipefail
-
 cd /home/user
-
-artifact="${1:-outputs/wgle_sta_cora/artifacts.npz}"
-bash scripts/evaluate.sh "$artifact"
+python baseline/no_watermark.py "$@"
